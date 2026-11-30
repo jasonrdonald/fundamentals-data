@@ -1,18 +1,18 @@
 {
  "schemaVersion": 5,
- "version": 11,
- "datasetVersion": 32,
+ "version": 12,
+ "datasetVersion": 33,
  "asOf": "2026-11-30",
- "generatedAt": "2026-11-30T17:56:23Z",
+ "generatedAt": "2026-11-30T20:49:01Z",
  "dailyFrom": "2025-09-01",
  "parts": [
   {
    "name": "analytics",
    "file": "analytics.json",
    "group": "primary",
-   "version": 11,
-   "bytes": 304220,
-   "sha256": "0e88ef859bfc1f6c8957102802c03654dc7066cb4fe78e7a5fee24544affa92e",
+   "version": 12,
+   "bytes": 307742,
+   "sha256": "f83b426286493ca6e82acc404a0c96d4c67325d1abc2559acfcdcafed657013d",
    "records": 761,
    "description": "Precomputed metrics, sector aggregates and calendar tables"
   },
@@ -170,9 +170,9 @@
    "name": "daily-2026-11",
    "file": "daily-2026-11.json",
    "group": "primary",
-   "version": 11,
+   "version": 12,
    "bytes": 67702,
-   "sha256": "7e5f48dc113f73447969c715b007d99251adbb9dfa816d0468f92b659ab9c686",
+   "sha256": "288950ffddcab66805008d49684c45e536645c4e5be034d26e9b7661c3d51509",
    "records": 6136,
    "description": "Daily prices, Nov 2026"
   },
@@ -388,6 +388,20 @@
   }
  ],
  "history": [
+  {
+   "version": 12,
+   "datasetVersion": 33,
+   "generatedAt": "2026-11-30T20:49:01Z",
+   "asOf": "2026-11-30",
+   "changed": [
+    "analytics",
+    "daily-2026-11"
+   ],
+   "removed": [],
+   "failures": [],
+   "indices": 19,
+   "stocks": 304
+  },
   {
    "version": 11,
    "datasetVersion": 32,
