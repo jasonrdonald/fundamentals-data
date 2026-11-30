@@ -60,6 +60,7 @@ The daily workflow can also be started by hand in any mode (the app's Data page 
 | `indices` | 19 indices: Nifty 50, Next 50, 500, Midcap 150, 13 sectoral/thematic indices, India VIX | Yahoo chart API (`^NSEI` etc.) |
 | `constituents` | Nifty 50 composition (for weights/sectors) | NSE `ind_nifty50list.csv` |
 | `stocks.universes` | Stock lists: Nifty 50, Next 50, Midcap 150 (NSE constituent CSVs) and the Wishlist (`tools/wishlist.csv`) | NSE archives / repo file |
+| `marketFlags` | F&O stocks, stocks leaving F&O, and NSE surveillance lists (ASM long/short term, GSM, ESM with stage; IRP) for the dataset's stocks | NSE archives: F&O bhavcopy, `REG1_IND` regulatory measures file |
 
 Stocks are collected only for those four lists (about 300). The sectoral indices are tracked as index levels only. Index membership is refreshed weekly; a new member is backfilled the run it appears, and a stock that leaves an index drops out.
 
@@ -74,6 +75,7 @@ Stocks are collected only for those four lists (about 300). The sectoral indices
 | Nifty 50 valuation, closed months | Never | Last 2 months only | — | Last 2 months only |
 | Fundamentals | Quarterly results, restatements | Reused | Re-downloaded | Re-downloaded |
 | Constituent lists | Rebalances (Mar/Sep) | Reused (Wishlist re-read from the repo) | Re-downloaded | Re-downloaded |
+| F&O and surveillance flags | Daily (surveillance stages), monthly (F&O list) | Re-downloaded (2 files; previous kept on failure) | Re-downloaded | Re-downloaded |
 
 **How the daily mode works** (per index and per stock):
 

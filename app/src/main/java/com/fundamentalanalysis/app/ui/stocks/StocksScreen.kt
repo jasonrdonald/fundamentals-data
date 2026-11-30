@@ -55,6 +55,7 @@ import com.fundamentalanalysis.app.ui.components.Fmt
 import com.fundamentalanalysis.app.ui.components.LoadingState
 import com.fundamentalanalysis.app.ui.components.ScreenScaffold
 import com.fundamentalanalysis.app.ui.components.SectionCard
+import com.fundamentalanalysis.app.ui.components.StockSymbol
 import com.fundamentalanalysis.app.ui.components.shareCsv
 
 @Composable
@@ -227,11 +228,7 @@ private fun SectorCard(s: SectorPerformance, period: Period, onOpenStock: (Strin
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(
-                        st.symbol + if (e != null && e > 0) "  ✓ beat" else "",
-                        style = MaterialTheme.typography.titleSmall,
-                        maxLines = 1,
-                    )
+                    StockSymbol(st.symbol, st.metrics, suffix = if (e != null && e > 0) "  ✓ beat" else "")
                     Text(st.stock.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
                 ChangeText(Fmt.signedPercent(r), r, Modifier.width(72.dp), MaterialTheme.typography.bodyMedium, TextAlign.End)
@@ -297,7 +294,7 @@ private fun RankingsView(state: StocksUiState, viewModel: StocksViewModel, onOpe
                         ) {
                             Text("#${row.rank}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.width(40.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(row.stock.symbol, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                                StockSymbol(row.stock.symbol, row.stock.metrics)
                                 Text(
                                     factor.supporting.joinToString("  ·  ") { m -> "${m.label} ${Fmt.stock(m, row.stock.valueOf(m))}" },
                                     style = MaterialTheme.typography.bodySmall,
@@ -393,7 +390,7 @@ private fun HoldingStockRow(p: Position, period: Period, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(p.symbol, style = MaterialTheme.typography.titleSmall)
+            StockSymbol(p.symbol, tracked?.metrics)
             Text(
                 listOfNotNull(tracked?.stock?.name, p.sector.takeIf { it.isNotBlank() }).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
@@ -439,7 +436,7 @@ private fun StockRow(st: AnalyzedStock, period: Period, onClick: () -> Unit) {
     val m = st.metrics
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(st.symbol, style = MaterialTheme.typography.titleSmall)
+            StockSymbol(st.symbol, st.metrics)
             Text(st.stock.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             Text("${st.stock.industry} · ${Fmt.crore(st.stock.marketCapCr)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }

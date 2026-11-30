@@ -32,6 +32,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -582,6 +583,9 @@ def build(config: dict, existing: dict | None, mode: str = "full") -> dict:
         stocks = fetch_stocks(universes, (existing or {}).get("stocks"), failures, mode)
 
     latest = max(i["daily"][-1]["d"] for i in indices)
+    # Surveillance stages change from day to day, so every mode refreshes the flags (two downloads).
+    symbols = {it["symbol"] for it in (stocks or {}).get("items", [])}
+    flags = fetch_market_flags(symbols, (existing or {}).get("marketFlags")) if symbols else None
     return {
         "schemaVersion": SCHEMA_VERSION,
         "version": 0,
@@ -592,8 +596,99 @@ def build(config: dict, existing: dict | None, mode: str = "full") -> dict:
         "composition": composition,
         "universes": universes,
         "stocks": stocks,
+        "marketFlags": flags,
         "failures": failures,
     }
+
+
+# --- F&O and surveillance flags ------------------------------------------------------------------
+# Both come from NSE's public file archive (the host already used for index closes), one file each
+# per trading day: the F&O bhavcopy lists every stock with futures/options, and the regulatory
+# measures file (REG1_IND) gives each security's surveillance stages ("100" = not applicable).
+FO_BHAVCOPY_URL = "https://archives.nseindia.com/content/fo/BhavCopy_NSE_FO_0_0_0_{yyyymmdd}_F_0000.csv.zip"
+REG_MEASURES_URL = "https://archives.nseindia.com/content/cm/REG1_IND{ddmmyy}.csv"
+# Column prefix in REG1_IND -> label; staged lists carry the stage number.
+SURVEILLANCE_COLUMNS = (
+    ("Long_Term_Additional_Surveillance_Measure", "ASM LT", True),
+    ("Short_Term_Additional_Surveillance_Measure", "ASM ST", True),
+    ("GSM", "GSM", True),
+    ("ESM", "ESM", True),
+    ("Insolvency_Resolution_Process", "IRP", False),
+)
+FNO_EXIT_COLUMN = "Derivative contracts in the scrip to be moved out"
+FLAG_LOOKBACK_DAYS = 7
+
+
+def latest_archive_file(template: str, fmt: str, today: date) -> tuple[str, bytes] | None:
+    """The most recent day's file (today first, then back a week); None if none is published."""
+    for back in range(FLAG_LOOKBACK_DAYS):
+        d = today - timedelta(days=back)
+        if d.weekday() >= 5:
+            continue
+        try:
+            return d.isoformat(), http_get(template.format(**{fmt: d.strftime({"yyyymmdd": "%Y%m%d", "ddmmyy": "%d%m%y"}[fmt])}), attempts=2)
+        except Exception:  # not published (yet) for that day
+            continue
+    return None
+
+
+def parse_fno(raw: bytes) -> set[str]:
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        text = z.read(z.namelist()[0]).decode("utf-8-sig")
+    return {r["TckrSymb"].strip() for r in csv.DictReader(io.StringIO(text)) if r.get("FinInstrmTp") in ("STF", "STO")}
+
+
+def parse_surveillance(raw: bytes) -> tuple[dict[str, list[str]], set[str]]:
+    """Symbol -> surveillance labels ("ASM LT 1", "ESM 2", "IRP"), and symbols leaving F&O."""
+    measures: dict[str, list[str]] = {}
+    fno_exit: set[str] = set()
+    for r in csv.DictReader(io.StringIO(raw.decode("utf-8-sig", errors="replace"))):
+        symbol = (r.get("Symbol") or "").strip()
+        if not symbol:
+            continue
+        for column, value in r.items():
+            if not column or value is None or value.strip() in ("", "100"):
+                continue
+            v = value.strip()
+            if column.startswith(FNO_EXIT_COLUMN):
+                fno_exit.add(symbol)
+            for prefix, label, staged in SURVEILLANCE_COLUMNS:
+                if column.startswith(prefix):
+                    tag = f"{label} {v}" if staged else label
+                    if tag not in measures.setdefault(symbol, []):
+                        measures[symbol].append(tag)
+    return {s: sorted(m) for s, m in measures.items() if m}, fno_exit
+
+
+def fetch_market_flags(symbols: set[str], previous: dict | None, today: date | None = None) -> dict | None:
+    """F&O membership and surveillance lists for [symbols]; each half falls back to [previous]."""
+    today = today or datetime.now(IST).date()
+    previous = previous or {}
+    out: dict = {"source": "NSE archives: F&O bhavcopy, REG1_IND regulatory measures"}
+    try:
+        got = latest_archive_file(FO_BHAVCOPY_URL, "yyyymmdd", today)
+        if got is None:
+            raise ValueError("no F&O bhavcopy in the last week")
+        out["fnoAsOf"], fno = got[0], parse_fno(got[1])
+        out["fno"] = sorted(symbols & fno)
+    except Exception as e:
+        print(f"  FAILED F&O list: {e}", file=sys.stderr)
+        out["fnoAsOf"], out["fno"] = previous.get("fnoAsOf"), previous.get("fno", [])
+    try:
+        got = latest_archive_file(REG_MEASURES_URL, "ddmmyy", today)
+        if got is None:
+            raise ValueError("no regulatory measures file in the last week")
+        measures, leaving = parse_surveillance(got[1])
+        out["surveillanceAsOf"] = got[0]
+        out["surveillance"] = {s: measures[s] for s in sorted(symbols) if s in measures}
+        out["fnoExit"] = sorted(symbols & leaving)
+    except Exception as e:
+        print(f"  FAILED surveillance list: {e}", file=sys.stderr)
+        for k in ("surveillanceAsOf", "surveillance", "fnoExit"):
+            out[k] = previous.get(k)
+    if out.get("fnoAsOf") is None and out.get("surveillanceAsOf") is None:
+        return previous or None
+    return out
 
 
 # --- Constituent stocks ------------------------------------------------------------------------

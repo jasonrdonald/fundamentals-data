@@ -222,6 +222,9 @@ data class StockMetricsDto(
     val debtToEquity: Double? = null,
     val netProfitCr: Double? = null,
     val profitGrowth: Double? = null,
+    val fno: Boolean? = null,
+    val fnoExit: Boolean = false,
+    val surveillance: List<String> = emptyList(),
 )
 
 /** Group-by universe x period x sector. */

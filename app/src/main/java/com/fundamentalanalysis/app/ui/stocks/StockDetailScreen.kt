@@ -118,6 +118,30 @@ fun StockDetailScreen(onBack: () -> Unit, viewModel: StockDetailViewModel = hilt
     }
 }
 
+/** F&O and NSE surveillance status, spelled out (the lists show them as short tags). */
+@Composable
+private fun MarketFlags(m: com.fundamentalanalysis.app.domain.model.StockMetrics) {
+    if (m.fno == null && m.surveillance.isEmpty()) return
+    Row(
+        Modifier.padding(top = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) { com.fundamentalanalysis.app.ui.components.StockMarkers(m) }
+    val lines = buildList {
+        when {
+            m.fno == true && m.fnoExit -> add("F&O stock; NSE is moving its derivative contracts out of F&O.")
+            m.fno == true -> add("F&O stock: futures and options trade on NSE.")
+            m.fno == false -> add("Not in F&O.")
+        }
+        if (m.surveillance.isNotEmpty()) {
+            add("On NSE surveillance: " + m.surveillance.joinToString("; ") { com.fundamentalanalysis.app.ui.components.surveillanceName(it) } + ".")
+        }
+    }
+    lines.forEach {
+        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+    }
+}
+
 @Composable
 private fun StockContent(st: AnalyzedStock, benchmark: MarketIndex?, historyReady: Boolean) {
     val m = st.metrics
@@ -132,6 +156,7 @@ private fun StockContent(st: AnalyzedStock, benchmark: MarketIndex?, historyRead
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                MarketFlags(m)
                 Text(Fmt.rupees(m.lastClose), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ChangeText(Fmt.signedPercent(m.change1d), m.change1d, style = MaterialTheme.typography.titleMedium)

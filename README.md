@@ -145,6 +145,7 @@ Stack: Kotlin 2.4, AGP 9.5, Compose BOM 2026.09, Material 3, type-safe Navigatio
 Sources (open endpoints, no login or cookies):
 - **Prices and volume:** Yahoo Finance's chart endpoint, `query1.finance.yahoo.com/v8/finance/chart`. It's unofficial and has no service guarantee, so if it breaks, swap the fetcher in `build_dataset.py`.
 - **Constituents and industries:** NSE's published CSV, `archives.nseindia.com/content/indices/ind_nifty50list.csv`.
+- **F&O and surveillance markers:** NSE's daily F&O bhavcopy (`archives.nseindia.com/content/fo/BhavCopy_NSE_FO_0_0_0_YYYYMMDD_F_0000.csv.zip`; stocks with futures or options) and regulatory measures file (`archives.nseindia.com/content/cm/REG1_INDDDMMYY.csv`; ASM, GSM, ESM and IRP stages). The app shows them as tags after each stock's symbol.
 
 Run it locally (`--mode` is `daily`, `weekly` or `full`; the default, `full`, downloads everything):
 ```bash

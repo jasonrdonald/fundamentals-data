@@ -271,6 +271,21 @@ def stock_metrics(item: dict, months: list[str], sessions: list[str], bench: dic
     }
 
 
+def add_market_flags(metrics: dict[str, dict], flags: dict | None) -> None:
+    """F&O membership and NSE surveillance lists, added to each stock's metrics when known."""
+    if not flags:
+        return
+    fno, leaving = set(flags.get("fno") or []), set(flags.get("fnoExit") or [])
+    surveillance = flags.get("surveillance") or {}
+    for symbol, m in metrics.items():
+        if flags.get("fnoAsOf"):
+            m["fno"] = symbol in fno
+        if symbol in leaving:
+            m["fnoExit"] = True
+        if surveillance.get(symbol):
+            m["surveillance"] = surveillance[symbol]
+
+
 def sector_stats(stocks: list[dict], metrics: dict[str, dict], benchmarks: dict[str, dict]) -> list[dict]:
     """Group-by universe x period x sector, the numbers behind the app's Sectors view."""
     rows = []
@@ -392,6 +407,7 @@ def build_parts(ds: dict) -> dict[str, dict]:
         benchmarks[universe] = {p: rnd(period_return(ix["daily"], ix["monthly"], p)) if ix else None for p in STOCK_PERIODS}
     metrics = {s["symbol"]: stock_metrics(s, months, sessions, by_symbol.get(bench_of.get(s["index"], s["index"])))
                for s in items}
+    add_market_flags(metrics, ds.get("marketFlags"))
 
     calendars = []
     for ix in indices:

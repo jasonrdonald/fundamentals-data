@@ -173,7 +173,7 @@ private fun StockListCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(st.symbol, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                    com.fundamentalanalysis.app.ui.components.StockSymbol(st.symbol, st.metrics)
                     Text(st.stock.industry, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
                 ChangeText(Fmt.signedPercent(r), r, Modifier.width(84.dp), MaterialTheme.typography.bodyMedium, TextAlign.End)

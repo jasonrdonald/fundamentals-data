@@ -156,6 +156,7 @@ internal fun StockMetricsDto.toDomain(benchmark: Map<String, Double?>?) = StockM
     pe = pe, pb = pb, earningsYield = earningsYield,
     revenueGrowth = revenueGrowth, revenueCagr = revenueCagr, epsGrowth = epsGrowth, quarterlyRevenueYoY = quarterlyRevenueYoY,
     roe = roe, netMargin = netMargin, debtToEquity = debtToEquity, netProfitCr = netProfitCr, profitGrowth = profitGrowth,
+    fno = fno, fnoExit = fnoExit, surveillance = surveillance,
 )
 
 internal fun SectorStatDto.toDomain(): SectorStat? = runCatching { Period.valueOf(period) }.getOrNull()?.let {

@@ -65,6 +65,13 @@ data class StockMetrics(
     val debtToEquity: Double?,
     val netProfitCr: Double?,
     val profitGrowth: Double?,
+    // NSE lists, from the dataset (null / empty for stocks looked up live)
+    /** Has stock futures and options on NSE; null when unknown. */
+    val fno: Boolean? = null,
+    /** Its derivative contracts are being withdrawn. */
+    val fnoExit: Boolean = false,
+    /** Surveillance lists it is on, e.g. "ASM LT 1", "ESM 2", "IRP". */
+    val surveillance: List<String> = emptyList(),
 ) {
     fun excess(period: Period): Double? {
         val s = returns[period] ?: return null
