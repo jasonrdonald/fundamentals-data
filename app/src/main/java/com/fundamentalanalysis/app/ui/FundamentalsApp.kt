@@ -112,10 +112,17 @@ fun FundamentalsApp() {
                     onOpenPortfolio = { navController.navigate(PortfolioRoute) },
                     onOpenHeatmap = openHeatmap,
                     onOpenCustomize = { navController.navigate(CustomizeRoute) { launchSingleTop = true } },
+                    onOpenMacro = { navController.navigate(com.fundamentalanalysis.app.ui.navigation.MacroRoute) { launchSingleTop = true } },
                 )
             }
             composable<PortfolioRoute> { PortfolioScreen(onBack = { navController.popBackStack() }, onOpenStock = openStock) }
             composable<HeatmapRoute> { HeatmapScreen(onBack = { navController.popBackStack() }, onOpenStock = openStock) }
+            composable<com.fundamentalanalysis.app.ui.navigation.MacroRoute> {
+                com.fundamentalanalysis.app.ui.macro.MacroScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenData = { navController.navigate(DataRoute) { launchSingleTop = true } },
+                )
+            }
             composable<CustomizeRoute> { CustomizeScreen(onBack = { navController.popBackStack() }) }
             composable<DataRoute> { DataScreen(onBack = { navController.popBackStack() }) }
             composable<IndicesRoute> { IndicesScreen(onOpenIndex = openIndex) }

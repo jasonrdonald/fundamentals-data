@@ -1,0 +1,46 @@
+name: Monthly macro data
+
+# Refreshes the macroeconomic indicators (RBI repo rate, 10-year G-sec yield, GDP growth, USD/INR,
+# Brent crude) in shared-data/macro/macro.json. Separate from the price dataset: the app downloads
+# it only when the user turns on macroeconomic data on the Data screen.
+on:
+  schedule:
+    # 12th of each month, 04:30 UTC = 10:00 IST: after the month's MPC decision (MPC meets in the
+    # first ten days of Feb, Apr, Jun, Aug, Oct and Dec) and FRED's mid-month OECD updates.
+    - cron: 30 4 12 * *
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-dataset
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Build macro data
+        run: python tools/build_macro.py
+
+      - name: Commit and push if the data changed
+        run: |
+          if git diff --quiet -- shared-data/macro tools/macro && [ -z "$(git ls-files --others --exclude-standard shared-data/macro)" ]; then
+            echo "No macro data changes."
+            exit 0
+          fi
+          summary=$(python -c "import json; m=json.load(open('shared-data/macro/macro.json')); print(f\"v{m['version']} through {m['asOf']}\")")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shared-data/macro tools/macro
+          git commit -m "Update macro data $summary"
+          git pull --rebase
+          git push

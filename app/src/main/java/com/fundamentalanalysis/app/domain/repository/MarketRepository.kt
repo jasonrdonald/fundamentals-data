@@ -46,6 +46,9 @@ interface SettingsRepository {
     /** Offline mode: no live price lookups for holdings outside the dataset (they stay blank). */
     fun observeOfflineMode(): Flow<Boolean>
     suspend fun setOfflineMode(enabled: Boolean)
+    /** Optional macroeconomic data (off by default): downloaded and shown only when on. */
+    fun observeMacroEnabled(): Flow<Boolean>
+    suspend fun setMacroEnabled(enabled: Boolean)
     /** Tickers this device asked to have added to the wishlist, until they appear in the dataset. */
     fun observeRequestedTickers(): Flow<Set<String>>
     suspend fun addRequestedTickers(symbols: Set<String>)

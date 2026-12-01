@@ -107,6 +107,27 @@ Holdings come from a broker backup (JSON) or holdings workbook (XLSX) that the u
 
 Stocks in the portfolio are matched to the dataset. A holding the dataset doesn't cover is fetched on the device from Yahoo Finance (NSE `.NS`, then BSE `.BO`) and cached in `holding-stocks.json` for 6 hours. Requests run one at a time, 300 ms apart.
 
+### Macroeconomic data (optional)
+
+A separate, opt-in data set; the app never downloads or shows it unless the user turns it on (Data page, "Macroeconomic data", stored as `macro_enabled` in the settings DataStore).
+
+- **Pipeline:**
+  - `tools/build_macro.py`, run monthly by `update-macro.yml` on the 12th, writes `shared-data/macro/macro.json`. Each indicator in it carries its id, name, unit, frequency (`M` or `Q`), transform (`change`, `pctChange` or `level`), up/down/flat labels, dates (first of the month or quarter) and values. The repo rate also carries its decision events.
+  - The file has its own `version`, which goes up only when the data changes. A source that fails keeps its previous series.
+  - Repo-rate history lives in `tools/macro/repo_rate.csv`, cross-checked against FRED's RBI bank-rate series up to 2023. The job appends a row when rbi.org.in shows a new rate.
+- **App:**
+  - `MacroDataRepository` fetches the file from next to the manifest (`…/shared-data/macro/macro.json`), revalidating it, and keeps it as one file in app storage (`files/macro/macro.json`), not in Room.
+  - It refreshes when the user turns the switch on, taps a refresh button, or opens the screen more than a day after the last check.
+  - Turning the switch off deletes the file. The Overview card and the Macro screen show only while it is on.
+- **Analysis (`MacroAnalysis`, on the device):**
+  - Indicator and index are lined up at the indicator's frequency, using the last value and last index close in each month or quarter. The repo rate defaults to quarterly, and GDP is quarterly only.
+  - Each period's move is the change in percentage points, the % change, or the level (GDP growth). It is correlated with the index return k periods later, for k from −4 to +4.
+    - k > 0: the indicator leads.
+    - k < 0: the index moves first, as if the market anticipates the indicator.
+  - The strongest lag is reported only if |r| > 1.96/√n.
+  - Buckets give the index's average return in the same and the following period after the indicator rose, fell or held.
+  - The current, unfinished period is charted but left out of the statistics.
+
 ## Offline mode
 
 **Yes, the app works offline.**
@@ -128,6 +149,7 @@ The only permission is `INTERNET`. There are no analytics, crash-reporting or ad
 | Only when the manifest lists a newer file | `GET shared-data/v5/<file>.json` (usually analytics, the current month and the current year) | raw.githubusercontent.com | Nothing |
 | App start, if portfolio holds stocks outside the dataset and their cache is over 6 h old | `GET /v8/finance/chart/{SYMBOL}.NS` (or `.BO`), then `/ws/fundamentals-timeseries/v1/finance/timeseries/{SYMBOL}` | query1.finance.yahoo.com | The ticker symbol only (no quantities or values) |
 | User checks tickers in a wishlist request | `GET /v8/finance/chart/{SYMBOL}.NS` (then `.BO`, `-SM.NS`) | query1.finance.yahoo.com | The ticker only |
+| Only while macro data is on: switching it on, refresh, or opening the Macro screen a day after the last check | `GET shared-data/macro/macro.json` | raw.githubusercontent.com | Nothing |
 | User taps the pipeline link | Opens the GitHub Actions page in the browser | github.com | — |
 
 **Offline mode** (Customize page) turns the Yahoo Finance lookups off: holdings outside the dataset then show no market data, and the app lists them with a "Request these stocks" button.

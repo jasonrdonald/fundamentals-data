@@ -137,6 +137,7 @@ abstract class BindingsModule {
     @Binds abstract fun marketRepository(impl: OfflineFirstMarketRepository): MarketRepository
     @Binds abstract fun watchlistRepository(impl: LocalWatchlistRepository): WatchlistRepository
     @Binds abstract fun portfolioRepository(impl: com.fundamentalanalysis.app.data.portfolio.LocalPortfolioRepository): com.fundamentalanalysis.app.domain.repository.PortfolioRepository
+    @Binds abstract fun macroRepository(impl: com.fundamentalanalysis.app.data.macro.MacroDataRepository): com.fundamentalanalysis.app.domain.repository.MacroRepository
     @Binds abstract fun settingsRepository(impl: com.fundamentalanalysis.app.data.local.SettingsPreferences): com.fundamentalanalysis.app.domain.repository.SettingsRepository
     @Binds abstract fun remoteDatasetSource(impl: HttpRemoteDatasetSource): RemoteDatasetSource
     @Binds abstract fun seedDatasetSource(impl: AssetSeedDatasetSource): SeedDatasetSource

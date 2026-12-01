@@ -71,6 +71,7 @@ fun DashboardScreen(
     onOpenPortfolio: () -> Unit,
     onOpenHeatmap: () -> Unit,
     onOpenCustomize: () -> Unit,
+    onOpenMacro: () -> Unit = {},
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -95,7 +96,7 @@ fun DashboardScreen(
                 onRefresh = viewModel::refresh,
                 modifier = Modifier.padding(padding).fillMaxSize(),
             ) {
-                DashboardContent(state, onOpenIndex, onOpenData, onOpenPortfolio, viewModel::onSectorPeriodChange)
+                DashboardContent(state, onOpenIndex, onOpenData, onOpenPortfolio, onOpenMacro, viewModel::onSectorPeriodChange)
             }
         }
     }
@@ -107,10 +108,13 @@ private fun DashboardContent(
     onOpenIndex: (String) -> Unit,
     onOpenData: () -> Unit,
     onOpenPortfolio: () -> Unit,
+    onOpenMacro: () -> Unit,
     onPeriod: (Period) -> Unit,
 ) {
     val headline = state.headline ?: return
     val ui = LocalUiLayout.current
+    val macroModel: com.fundamentalanalysis.app.ui.macro.MacroEntryViewModel = androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel()
+    val macro by macroModel.state.collectAsStateWithLifecycle()
     LazyColumn(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -118,6 +122,8 @@ private fun DashboardContent(
     ) {
         if (ui.shows(UiComponent.OVERVIEW_DATA_BANNER)) item { state.data?.let { DataBanner(it, onOpenData) } }
         if (ui.shows(UiComponent.OVERVIEW_PORTFOLIO)) item { PortfolioCard(state.portfolio, onOpenPortfolio) }
+        // Only after the user turns macro data on (Data screen).
+        if (macro.enabled) item { com.fundamentalanalysis.app.ui.macro.MacroEntryCard(macro, onOpenMacro) }
         if (ui.shows(UiComponent.OVERVIEW_HEADLINE)) item {
             SectionCard(headline.index.name, subtitle = "Latest completed session") {
                 HeadlineQuote(headline)

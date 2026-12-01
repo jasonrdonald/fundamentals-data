@@ -146,6 +146,7 @@ fun DataScreen(onBack: () -> Unit, viewModel: DataViewModel = hiltViewModel()) {
             item { PartsCard(status) }
             item { PrecomputedCard(status) }
             item { SourcesCard(status.pipelineUrl) }
+            item { MacroDataCard() }
             item { TimelineCard(status) }
         }
     }

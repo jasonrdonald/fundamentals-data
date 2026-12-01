@@ -54,6 +54,12 @@ class SettingsPreferences @Inject constructor(
         dataStore.edit { it[OFFLINE] = enabled }
     }
 
+    override fun observeMacroEnabled(): Flow<Boolean> = dataStore.data.map { it[MACRO] ?: false }
+
+    override suspend fun setMacroEnabled(enabled: Boolean) {
+        dataStore.edit { it[MACRO] = enabled }
+    }
+
     override fun observeRequestedTickers(): Flow<Set<String>> = dataStore.data.map { it[REQUESTED] ?: emptySet() }
 
     override suspend fun addRequestedTickers(symbols: Set<String>) {
@@ -68,6 +74,7 @@ class SettingsPreferences @Inject constructor(
         val THEME = stringPreferencesKey("theme_mode")
         val REQUESTED = stringSetPreferencesKey("requested_tickers")
         val OFFLINE = booleanPreferencesKey("offline_mode")
+        val MACRO = booleanPreferencesKey("macro_enabled")
         /** "COMPONENT=DISPLAY;..." with only the non-default choices. */
         val UI_LAYOUT = stringPreferencesKey("ui_layout")
     }

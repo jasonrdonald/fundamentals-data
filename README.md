@@ -26,6 +26,7 @@ Not included yet:
 - **5 years of quarterly results.** The open source returns only the last few quarters.
 
 ## Features
+- **Macro vs index (optional, off by default):** turn on *Macroeconomic data* on the Data page to download a separate macro file and get an Overview card that opens the lead/lag analysis. It lines up the RBI repo rate, 10-year G-sec yield, real GDP growth, USD/INR and Brent crude with any index's returns, monthly or quarterly. It shows the correlation at lags of −4 to +4 periods (does the indicator lead, move with, or follow the index?), stacked charts on one time axis, the index's average return in periods after hikes or cuts (rises or falls), and the recent periods. Turning it off deletes the download and hides the card.
 - **Overview:** the Nifty 50 headline with its previous session, returns, momentum and volume. Also market breadth, India VIX, sector performance for a chosen period, and the Nifty 50 industry mix.
 - **Indices:** filter by category, sort by any metric, and star indices for your watchlist (stored on this device only).
 - **Index detail:**
@@ -146,6 +147,10 @@ Sources (open endpoints, no login or cookies):
 - **Prices and volume:** Yahoo Finance's chart endpoint, `query1.finance.yahoo.com/v8/finance/chart`. It's unofficial and has no service guarantee, so if it breaks, swap the fetcher in `build_dataset.py`.
 - **Constituents and industries:** NSE's published CSV, `archives.nseindia.com/content/indices/ind_nifty50list.csv`.
 - **F&O and surveillance markers:** NSE's daily F&O bhavcopy (`archives.nseindia.com/content/fo/BhavCopy_NSE_FO_0_0_0_YYYYMMDD_F_0000.csv.zip`; stocks with futures or options) and regulatory measures file (`archives.nseindia.com/content/cm/REG1_INDDDMMYY.csv`; ASM, GSM, ESM and IRP stages). The app shows them as tags after each stock's symbol.
+- **Macro indicators** (separate file, `shared-data/macro/macro.json`, built by [`tools/build_macro.py`](tools/build_macro.py)):
+  - **RBI repo rate:** from the MPC decision history in [`tools/macro/repo_rate.csv`](tools/macro/repo_rate.csv). Each run reads the current rate from rbi.org.in and, if it has changed, adds a row dated that day for review.
+  - **10-year G-sec yield and real GDP growth:** OECD series via FRED CSV (`INDIRLTLT01STM`, `INDGDPRQPSMEI`).
+  - **USD/INR and Brent:** month-ends taken from Yahoo Finance daily bars (`INR=X`, `BZ=F`).
 
 Run it locally (`--mode` is `daily`, `weekly` or `full`; the default, `full`, downloads everything):
 ```bash
@@ -174,6 +179,7 @@ How the pipeline behaves:
   | [`update-fundamentals.yml`](.github/workflows/update-fundamentals.yml) | `weekly` | Saturday 08:30 IST | Constituent lists and every stock's fundamentals. Prices are reused. |
   | [`refresh-history.yml`](.github/workflows/refresh-history.yml) | `full` | 1st of the month, 08:30 IST | Everything (10 years of prices), replacing the stored copy to pick up any revisions |
 
+  | [`update-macro.yml`](.github/workflows/update-macro.yml) | — | 12th of the month, 10:00 IST | Macro indicators only (`tools/build_macro.py`), after that month's MPC decision. Writes `shared-data/macro/`; the price dataset is untouched |
   | [`add-to-wishlist.yml`](.github/workflows/add-to-wishlist.yml) | — | By hand, to approve a request | Checks the requested tickers on Yahoo Finance, adds the valid ones to `tools/wishlist.csv` ([`tools/add_to_wishlist.py`](tools/add_to_wishlist.py)), then starts a daily run so they're published |
 
   Each can also be started by hand from the repo's Actions tab; the daily one, which the app's Data page links to, lets you pick any mode.
