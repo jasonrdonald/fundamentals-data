@@ -17,8 +17,8 @@ android {
         applicationId = "com.fundamentalanalysis.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 14
-        versionName = "1.10.0"
+        versionCode = 15
+        versionName = "1.10.1"
 
         // Manifest of the shared dataset (schema 5); parts are fetched relative to it.
         val manifestUrl = providers.gradleProperty("dataset.manifestUrl").getOrElse("")
