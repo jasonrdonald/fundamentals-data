@@ -174,10 +174,13 @@ object StockReports {
 
     fun rankingCsv(rows: List<RankedStock>, factor: StockFactor, period: Period = Period.Y1): String = buildString {
         val metrics = factor.supporting
-        appendLine((listOf("rank", "symbol", "name", "sector", factor.primaryLabel(period)) + metrics.map { it.label }).joinToString(",") { csv(it) })
+        // Performance: the excess over the index for the same period, then the fixed supporting metrics.
+        val extra = if (factor.usesPeriod) listOf("${period.label} vs index") else emptyList()
+        appendLine((listOf("rank", "symbol", "name", "sector", factor.primaryLabel(period)) + extra + metrics.map { it.label }).joinToString(",") { csv(it) })
         rows.forEach { r ->
+            val excess = if (factor.usesPeriod) listOf(r.stock.metrics.excess(period).pct()) else emptyList()
             appendLine(
-                (listOf(r.rank.toString(), r.stock.symbol, r.stock.stock.name, r.stock.stock.industry, raw(factor.primary, r.value)) +
+                (listOf(r.rank.toString(), r.stock.symbol, r.stock.stock.name, r.stock.stock.industry, raw(factor.primary, r.value)) + excess +
                     metrics.map { m -> r.stock.valueOf(m)?.let { raw(m, it) }.orEmpty() }).joinToString(",") { csv(it) },
             )
         }

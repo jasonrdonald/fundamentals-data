@@ -11,6 +11,7 @@ import com.fundamentalanalysis.app.domain.model.Period
 import com.fundamentalanalysis.app.domain.model.Stock
 import com.fundamentalanalysis.app.domain.model.StockFactor
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.DayOfWeek
@@ -109,6 +110,23 @@ class StockAnalyticsTest {
         assertEquals("UP", StockReports.rank(listOf(up, dip), StockFactor.PERFORMANCE, 1, top = true, period = Period.Y1).single().stock.symbol)
         assertEquals("DIP", StockReports.rank(listOf(up, dip), StockFactor.PERFORMANCE, 1, top = true, period = Period.M1).single().stock.symbol)
         assertEquals("1M return", StockFactor.PERFORMANCE.primaryLabel(Period.M1))
+    }
+
+    @Test fun `only performance follows the period and other factors rank a fixed measure`() {
+        assertEquals(listOf(StockFactor.PERFORMANCE), StockFactor.entries.filter { it.usesPeriod })
+        val up = analyzed(stock("UP", "A", List(279) { 100.0 + it } + List(21) { 378.0 - it * 3 }))
+        val dip = analyzed(stock("DIP", "A", List(279) { 300.0 - it * 0.5 } + List(21) { 160.5 + it * 5 }))
+        StockFactor.entries.filterNot { it.usesPeriod }.forEach { f ->
+            assertEquals(
+                f.name,
+                StockReports.rank(listOf(up, dip), f, 2, top = true, period = Period.Y1).map { it.stock.symbol },
+                StockReports.rank(listOf(up, dip), f, 2, top = true, period = Period.M1).map { it.stock.symbol },
+            )
+            assertEquals(f.description, f.describe(Period.M1))
+        }
+        assertEquals("Price return over 3M", StockFactor.PERFORMANCE.describe(Period.M3))
+        val csv = StockReports.rankingCsv(StockReports.rank(listOf(up, dip), StockFactor.PERFORMANCE, 2, top = true, period = Period.M1), StockFactor.PERFORMANCE, Period.M1)
+        assertTrue(csv.lineSequence().first(), csv.lineSequence().first().contains("1M return,1M vs index"))
     }
 
     @Test fun `sector performance counts stocks that beat the benchmark`() {

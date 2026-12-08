@@ -131,7 +131,17 @@ fun StocksScreen(
             }
             // The period drives every tab: sector and distribution returns, the Performance ranking,
             // and the return shown and sorted on in All stocks.
-            PeriodChips(sel.period, viewModel::onPeriod)
+            // On Rankings only Performance follows it; the other factors rank a fixed measure.
+            val periodApplies = !(sel.tab == StocksTab.RANKINGS && !sel.factor.usesPeriod)
+            PeriodChips(sel.period, viewModel::onPeriod, enabled = periodApplies)
+            if (!periodApplies) {
+                Text(
+                    "Period doesn't apply to ${sel.factor.label}: it ranks ${sel.factor.primary.label}. Pick Performance to rank by period.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp),
+                )
+            }
             // Scrollable tabs: four views do not fit as segmented buttons on a phone.
             androidx.compose.material3.SecondaryScrollableTabRow(
                 selectedTabIndex = tabs.indexOf(sel.tab),
@@ -164,9 +174,9 @@ fun StocksScreen(
 }
 
 @Composable
-private fun PeriodChips(selected: Period, onSelect: (Period) -> Unit) {
+private fun PeriodChips(selected: Period, onSelect: (Period) -> Unit, enabled: Boolean = true) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 4.dp)) {
-        items(SECTOR_PERIODS) { p -> FilterChip(selected == p, onClick = { onSelect(p) }, label = { Text(p.label) }) }
+        items(SECTOR_PERIODS) { p -> FilterChip(selected == p && enabled, onClick = { onSelect(p) }, label = { Text(p.label) }, enabled = enabled) }
     }
 }
 
@@ -271,7 +281,7 @@ private fun RankingsView(state: StocksUiState, viewModel: StocksViewModel, onOpe
         if (state.leftOut.isNotEmpty()) item { LeftOutNote(state.leftOut, state.offline) }
         item {
             Text(
-                "${factor.label}: ${factor.description}. " + if (sel.top) "Best first." else "Weakest first.",
+                "${factor.label}: ${factor.describe(sel.period)}. " + if (sel.top) "Best first." else "Weakest first.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -283,7 +293,9 @@ private fun RankingsView(state: StocksUiState, viewModel: StocksViewModel, onOpe
             item {
                 SectionCard(
                     "${if (sel.top) "Top" else "Bottom"} ${state.ranking.size} by ${factor.primaryLabel(sel.period)}",
-                    subtitle = "Also shown: " + factor.supporting.joinToString(" · ") { it.label },
+                    // Performance: the same period's return over the index (its fixed 3M / 1Y metrics would not follow the period).
+                    subtitle = "Also shown: " + if (factor.usesPeriod) "${sel.period.label} return vs the stock's index"
+                    else factor.supporting.joinToString(" · ") { it.label },
                     modifier = Modifier.padding(horizontal = 16.dp),
                 ) {
                     state.ranking.forEachIndexed { i, row ->
@@ -296,7 +308,8 @@ private fun RankingsView(state: StocksUiState, viewModel: StocksViewModel, onOpe
                             Column(Modifier.weight(1f)) {
                                 StockSymbol(row.stock.symbol, row.stock.metrics)
                                 Text(
-                                    factor.supporting.joinToString("  ·  ") { m -> "${m.label} ${Fmt.stock(m, row.stock.valueOf(m))}" },
+                                    if (factor.usesPeriod) "vs index ${Fmt.signedPercent(row.stock.metrics.excess(sel.period))}"
+                                    else factor.supporting.joinToString("  ·  ") { m -> "${m.label} ${Fmt.stock(m, row.stock.valueOf(m))}" },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,

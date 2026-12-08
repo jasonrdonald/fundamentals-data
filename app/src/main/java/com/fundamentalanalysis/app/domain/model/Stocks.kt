@@ -150,6 +150,12 @@ enum class StockFactor(
         "Return above what its beta to its index explains (3Y monthly)"),
     ;
 
+    /** Whether the ranking follows the selected period (only Performance; the others rank a fixed measure). */
+    val usesPeriod: Boolean get() = this == PERFORMANCE
+
     /** Name of the ranked value: Performance follows the selected period. */
-    fun primaryLabel(period: Period): String = if (this == PERFORMANCE) "${period.label} return" else primary.label
+    fun primaryLabel(period: Period): String = if (usesPeriod) "${period.label} return" else primary.label
+
+    /** Description with the period filled in where it applies. */
+    fun describe(period: Period): String = if (usesPeriod) "Price return over ${period.label}" else description
 }
