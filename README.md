@@ -175,9 +175,9 @@ How the pipeline behaves:
 
   | Workflow | Mode | When | What it downloads |
   |---|---|---|---|
-  | [`update-dataset.yml`](.github/workflows/update-dataset.yml) | `daily` | 22:30 IST, Monday–Friday | Only the last few sessions per index and stock, appended to the stored prices. If a stock's stored closes no longer match Yahoo's (a split or bonus restates its history), that stock is re-downloaded in full. New index members and wishlist stocks are backfilled. |
-  | [`update-fundamentals.yml`](.github/workflows/update-fundamentals.yml) | `weekly` | Saturday 08:30 IST | Constituent lists and every stock's fundamentals. Prices are reused. |
-  | [`refresh-history.yml`](.github/workflows/refresh-history.yml) | `full` | 1st of the month, 08:30 IST | Everything (10 years of prices), replacing the stored copy to pick up any revisions |
+  | [`update-dataset.yml`](.github/workflows/update-dataset.yml) | `daily` | 22:53 IST Monday–Friday, retried at 02:11 and 06:47 IST (GitHub starts scheduled runs late or drops them) | Only the last few sessions per index and stock, appended to the stored prices. If a stock's stored closes no longer match Yahoo's (a split or bonus restates its history), that stock is re-downloaded in full. New index members and wishlist stocks are backfilled. |
+  | [`update-fundamentals.yml`](.github/workflows/update-fundamentals.yml) | `weekly` | Saturday 08:37 IST | Constituent lists and every stock's fundamentals. Prices are reused. |
+  | [`refresh-history.yml`](.github/workflows/refresh-history.yml) | `full` | 1st of the month, 08:43 IST | Everything (10 years of prices), replacing the stored copy to pick up any revisions |
 
   | [`update-macro.yml`](.github/workflows/update-macro.yml) | — | 12th of the month, 10:00 IST | Macro indicators only (`tools/build_macro.py`), after that month's MPC decision. Writes `shared-data/macro/`; the price dataset is untouched |
   | [`add-to-wishlist.yml`](.github/workflows/add-to-wishlist.yml) | — | By hand, to approve a request | Checks the requested tickers on Yahoo Finance, adds the valid ones to `tools/wishlist.csv` ([`tools/add_to_wishlist.py`](tools/add_to_wishlist.py)), then starts a daily run so they're published |

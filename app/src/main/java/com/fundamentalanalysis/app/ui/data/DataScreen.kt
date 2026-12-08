@@ -286,7 +286,7 @@ private fun SourcesCard(pipelineUrl: String?) {
     SectionCard("Updating from public sources", subtitle = "Runs on GitHub, not on this phone") {
         Text(
             "Scheduled pipelines fetch prices from Yahoo Finance and constituents, industries and valuation from NSE's public archives: " +
-                "the latest prices every weekday at 22:30 IST, fundamentals and constituent lists every Saturday, and a full refresh of the history " +
+                "the latest prices every weekday evening (about 23:00 IST, retried overnight), fundamentals and constituent lists every Saturday, and a full refresh of the history " +
                 "on the 1st of each month. Each run precomputes the analytics and publishes a new version, split into a file per month of " +
                 "daily prices and per year of month-ends. Phones then download only the files that changed.",
             style = MaterialTheme.typography.bodyMedium,

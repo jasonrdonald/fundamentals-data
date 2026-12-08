@@ -4,8 +4,9 @@ name: Monthly history refresh
 # and replaces the stored copy, reconciling any revisions the daily job's checks did not catch.
 on:
   schedule:
-    # 1st of the month, 03:00 UTC = 08:30 IST.
-    - cron: 0 3 1 * *
+    # 1st of the month, 03:13 UTC = 08:43 IST. Off the hour: GitHub delays runs scheduled on the
+    # hour most.
+    - cron: 13 3 1 * *
   workflow_dispatch:
 
 permissions:

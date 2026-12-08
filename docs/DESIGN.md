@@ -47,9 +47,9 @@ Three scheduled workflows run `build_dataset.py` in a different mode, then `deri
 
 | Workflow | Mode | Schedule | Purpose |
 |---|---|---|---|
-| `update-dataset.yml` | `daily` | Mon–Fri 17:00 UTC (22:30 IST) | Keep prices current |
-| `update-fundamentals.yml` | `weekly` | Sat 03:00 UTC | Constituent lists and fundamentals |
-| `refresh-history.yml` | `full` | 1st of month 03:00 UTC | Re-download everything and reconcile |
+| `update-dataset.yml` | `daily` | Mon–Fri 17:23 UTC (22:53 IST), retried 20:41 and 01:17 UTC; GitHub delays or drops scheduled runs, and any run catches up on missed sessions | Keep prices current |
+| `update-fundamentals.yml` | `weekly` | Sat 03:07 UTC | Constituent lists and fundamentals |
+| `refresh-history.yml` | `full` | 1st of month 03:13 UTC | Re-download everything and reconcile |
 
 The daily workflow can also be started by hand in any mode (the app's Data page links to it).
 

@@ -4,8 +4,16 @@ name: Daily prices
 # mode; the weekly and monthly jobs have their own workflows.
 on:
   schedule:
-    # 17:00 UTC = 22:30 IST, after NSE's 15:30 close and Yahoo's end-of-day update, Monday-Friday.
-    - cron: 0 17 * * 1-5
+    # GitHub starts scheduled runs late under load (worst on the hour) and sometimes drops them,
+    # so the day's update is tried three times, at off-peak minutes. Runs are incremental and queue
+    # behind each other (concurrency below); one with nothing new commits nothing, and any run
+    # catches up on sessions an earlier dropped run missed.
+    # 17:23 UTC = 22:53 IST, after NSE's 15:30 close and Yahoo's end-of-day update, Monday-Friday.
+    - cron: 23 17 * * 1-5
+    # 20:41 UTC = 02:11 IST, backup.
+    - cron: 41 20 * * 1-5
+    # 01:17 UTC Tuesday-Saturday = 06:47 IST, before the next session opens; last backup.
+    - cron: 17 1 * * 2-6
   workflow_dispatch:
     inputs:
       mode:
