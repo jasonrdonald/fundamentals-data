@@ -1,9 +1,9 @@
 {
  "schemaVersion": 4,
- "version": 34,
- "datasetVersion": 40,
+ "version": 35,
+ "datasetVersion": 41,
  "asOf": "2026-12-08",
- "generatedAt": "2026-12-09T02:52:21Z",
+ "generatedAt": "2026-12-09T05:02:55Z",
  "loadOrder": [
   "analytics",
   "core",
@@ -13,32 +13,46 @@
   {
    "name": "analytics",
    "file": "analytics.json",
-   "version": 34,
-   "bytes": 303792,
-   "sha256": "e6d1957a99afb65ab33daf4a6376a637a4462aa58296d19b88445f4253c79a38",
+   "version": 35,
+   "bytes": 303788,
+   "sha256": "336676af638860a576e85e0c82a8ba2aae5e6efe6300a602a6053f20c3d43ff2",
    "records": 761,
    "description": "Precomputed metrics, sector aggregates and calendar tables"
   },
   {
    "name": "core",
    "file": "core.json",
-   "version": 34,
-   "bytes": 423014,
-   "sha256": "77adcff87b7665dd8f9c1ca1d8b546b93a51bd4600777cd275c5fc974897abd6",
+   "version": 35,
+   "bytes": 423003,
+   "sha256": "2af14ad61f6295f75ea07467f694258b9d21053dc59419d408553c66116a308b",
    "records": 10017,
    "description": "Latest 300 index sessions, last 13 months, constituents and stock list"
   },
   {
    "name": "history",
    "file": "history.json",
-   "version": 34,
-   "bytes": 1222949,
-   "sha256": "1c207e42be12bb121c9a631aafcdb6b9995516d99a597afb209df9c26ba66a79",
+   "version": 35,
+   "bytes": 1222938,
+   "sha256": "ad10823d728383432a5c9dee0dca084249423769473d862f826c20af18a25463",
    "records": 129998,
    "description": "Full monthly history, valuation history, stock daily closes and financials"
   }
  ],
  "history": [
+  {
+   "version": 35,
+   "datasetVersion": 41,
+   "generatedAt": "2026-12-09T05:02:55Z",
+   "asOf": "2026-12-08",
+   "changed": [
+    "analytics",
+    "core",
+    "history"
+   ],
+   "failures": [],
+   "indices": 19,
+   "stocks": 304
+  },
   {
    "version": 34,
    "datasetVersion": 40,
