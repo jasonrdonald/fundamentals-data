@@ -1,18 +1,18 @@
 {
  "schemaVersion": 5,
- "version": 22,
- "datasetVersion": 43,
+ "version": 23,
+ "datasetVersion": 44,
  "asOf": "2026-12-09",
- "generatedAt": "2026-12-10T07:04:13Z",
+ "generatedAt": "2026-12-10T09:02:17Z",
  "dailyFrom": "2025-10-01",
  "parts": [
   {
    "name": "analytics",
    "file": "analytics.json",
    "group": "primary",
-   "version": 22,
-   "bytes": 303600,
-   "sha256": "c9c2a16fc6c0da9c205545b3ba0422cdc260a0fc3d97b5fc56b38b65ff89d540",
+   "version": 23,
+   "bytes": 303594,
+   "sha256": "9e8a41f37bd99685867788f7d13bd4e3327e23f49de43e445d7d92fad66877cd",
    "records": 761,
    "description": "Precomputed metrics, sector aggregates and calendar tables"
   },
@@ -170,10 +170,10 @@
    "name": "daily-2026-12",
    "file": "daily-2026-12.json",
    "group": "primary",
-   "version": 22,
-   "bytes": 31057,
-   "sha256": "38ff3bc568ac28af41897b4785eca95af4f2cbf3f965473568674ae1b71d7673",
-   "records": 2260,
+   "version": 23,
+   "bytes": 31059,
+   "sha256": "9a2a0b06b81741a42ad9353d35e21ae4db73d6aa60b48b62cb116fc665f1d18b",
+   "records": 2261,
    "description": "Daily prices, Dec 2026"
   },
   {
@@ -370,9 +370,9 @@
    "name": "monthly-2026",
    "file": "monthly-2026.json",
    "group": "primary",
-   "version": 22,
-   "bytes": 50216,
-   "sha256": "e2a50b7046f6d06a83d89b76276bb253a0a1f66dc94250db304dfe112c1dc792",
+   "version": 23,
+   "bytes": 50215,
+   "sha256": "3bec0527eee5a2a91ec6faea1e46280af5f188865676b1b675d3dad99aa4ba22",
    "records": 3873,
    "description": "Month-end prices and valuation, 2026"
   },
@@ -388,6 +388,23 @@
   }
  ],
  "history": [
+  {
+   "version": 23,
+   "datasetVersion": 44,
+   "generatedAt": "2026-12-10T09:02:17Z",
+   "asOf": "2026-12-09",
+   "changed": [
+    "analytics",
+    "daily-2026-12",
+    "monthly-2026"
+   ],
+   "removed": [],
+   "failures": [
+    "NIFTY 50"
+   ],
+   "indices": 19,
+   "stocks": 304
+  },
   {
    "version": 22,
    "datasetVersion": 43,
