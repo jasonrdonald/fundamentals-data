@@ -1,9 +1,9 @@
 {
  "schemaVersion": 4,
- "version": 40,
- "datasetVersion": 46,
- "asOf": "2026-12-10",
- "generatedAt": "2026-12-11T08:38:58Z",
+ "version": 41,
+ "datasetVersion": 47,
+ "asOf": "2026-12-11",
+ "generatedAt": "2026-12-11T10:38:58Z",
  "loadOrder": [
   "analytics",
   "core",
@@ -13,32 +13,48 @@
   {
    "name": "analytics",
    "file": "analytics.json",
-   "version": 40,
-   "bytes": 303967,
-   "sha256": "55f949bd28ec78a3cf24bee296662677014d32e82fda6a6cf0c9e62e3565da27",
+   "version": 41,
+   "bytes": 303823,
+   "sha256": "7b2d670e2165675e61adce4eb5c62cd8800fa5bb67a8329fdd5c15b103208388",
    "records": 761,
    "description": "Precomputed metrics, sector aggregates and calendar tables"
   },
   {
    "name": "core",
    "file": "core.json",
-   "version": 40,
-   "bytes": 425001,
-   "sha256": "682e09810b41819375cbb992317555f19a2e61bb033c99eed0a3ff00e9e84eb4",
-   "records": 10055,
+   "version": 41,
+   "bytes": 425969,
+   "sha256": "0dcf31770d4a3ebf33c1632d3746b9a5056978c9f0431714c7bdd2fa6c7778e6",
+   "records": 10074,
    "description": "Latest 300 index sessions, last 13 months, constituents and stock list"
   },
   {
    "name": "history",
    "file": "history.json",
-   "version": 40,
-   "bytes": 1227074,
-   "sha256": "c6c907faf6fca7b1703919035ab1eebe1e3fd7b36ddfbcea67b562c27dff5280",
-   "records": 130606,
+   "version": 41,
+   "bytes": 1229144,
+   "sha256": "dfcfd7d8f5bdeae2fcc4a227b0e27b842f2b2af5c6e92b9d79938d4850deeb24",
+   "records": 130910,
    "description": "Full monthly history, valuation history, stock daily closes and financials"
   }
  ],
  "history": [
+  {
+   "version": 41,
+   "datasetVersion": 47,
+   "generatedAt": "2026-12-11T10:38:58Z",
+   "asOf": "2026-12-11",
+   "changed": [
+    "analytics",
+    "core",
+    "history"
+   ],
+   "failures": [
+    "stock:GMRAIRPORT"
+   ],
+   "indices": 19,
+   "stocks": 304
+  },
   {
    "version": 40,
    "datasetVersion": 46,

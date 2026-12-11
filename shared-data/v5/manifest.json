@@ -1,18 +1,18 @@
 {
  "schemaVersion": 5,
- "version": 25,
- "datasetVersion": 46,
- "asOf": "2026-12-10",
- "generatedAt": "2026-12-11T08:38:59Z",
+ "version": 26,
+ "datasetVersion": 47,
+ "asOf": "2026-12-11",
+ "generatedAt": "2026-12-11T10:38:59Z",
  "dailyFrom": "2025-10-01",
  "parts": [
   {
    "name": "analytics",
    "file": "analytics.json",
    "group": "primary",
-   "version": 25,
-   "bytes": 303967,
-   "sha256": "019a3afbfaea2c5e25757e075ba43a1ff14e1f50a4e7df7bc258ea4140d08ffd",
+   "version": 26,
+   "bytes": 303823,
+   "sha256": "81f0b70ca1cdf09469ad4b28c18b39382b4dcf86fdaf1fd2fbf7e0b3f0ffbf86",
    "records": 761,
    "description": "Precomputed metrics, sector aggregates and calendar tables"
   },
@@ -170,10 +170,10 @@
    "name": "daily-2026-12",
    "file": "daily-2026-12.json",
    "group": "primary",
-   "version": 25,
-   "bytes": 34115,
-   "sha256": "826023f0a78f6259b83c6f169116047432a17ff3b802fe85e6e98cd1363ef1ac",
-   "records": 2584,
+   "version": 26,
+   "bytes": 37137,
+   "sha256": "9f6c3d16c4038a33f01a8263a2a806b64c299ac37fd697596b39e2ee65a93ff0",
+   "records": 2905,
    "description": "Daily prices, Dec 2026"
   },
   {
@@ -370,9 +370,9 @@
    "name": "monthly-2026",
    "file": "monthly-2026.json",
    "group": "primary",
-   "version": 25,
-   "bytes": 50212,
-   "sha256": "e19d390360f29784bd2e1c7fa21c8eba43ab92b45160fb96e735e4131f0c157f",
+   "version": 26,
+   "bytes": 50220,
+   "sha256": "65f44cede531a0f0a6ddf941329f55ddd8d0dfab53165a655712e4f637f3cb63",
    "records": 3873,
    "description": "Month-end prices and valuation, 2026"
   },
@@ -388,6 +388,23 @@
   }
  ],
  "history": [
+  {
+   "version": 26,
+   "datasetVersion": 47,
+   "generatedAt": "2026-12-11T10:38:59Z",
+   "asOf": "2026-12-11",
+   "changed": [
+    "analytics",
+    "daily-2026-12",
+    "monthly-2026"
+   ],
+   "removed": [],
+   "failures": [
+    "stock:GMRAIRPORT"
+   ],
+   "indices": 19,
+   "stocks": 304
+  },
   {
    "version": 25,
    "datasetVersion": 46,
