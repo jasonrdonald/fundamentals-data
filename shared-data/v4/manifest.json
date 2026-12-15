@@ -1,9 +1,9 @@
 {
  "schemaVersion": 4,
- "version": 47,
- "datasetVersion": 53,
+ "version": 48,
+ "datasetVersion": 54,
  "asOf": "2026-12-15",
- "generatedAt": "2026-12-15T19:56:37Z",
+ "generatedAt": "2026-12-15T20:21:19Z",
  "loadOrder": [
   "analytics",
   "core",
@@ -22,9 +22,9 @@
   {
    "name": "core",
    "file": "core.json",
-   "version": 47,
-   "bytes": 429249,
-   "sha256": "7d689f23296d4f8faa217a0dba38acdaafab60fa8d3f103b1ca32e3391921fd7",
+   "version": 48,
+   "bytes": 429248,
+   "sha256": "981df12fba0182dc5bacaa5b479b5f0c88baeebb3b9bd21054ea8998e36a4d6a",
    "records": 10112,
    "description": "Latest 300 index sessions, last 13 months, constituents and stock list"
   },
@@ -39,6 +39,18 @@
   }
  ],
  "history": [
+  {
+   "version": 48,
+   "datasetVersion": 54,
+   "generatedAt": "2026-12-15T20:21:19Z",
+   "asOf": "2026-12-15",
+   "changed": [
+    "core"
+   ],
+   "failures": [],
+   "indices": 19,
+   "stocks": 304
+  },
   {
    "version": 47,
    "datasetVersion": 53,
