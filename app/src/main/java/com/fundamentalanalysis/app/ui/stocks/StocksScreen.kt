@@ -114,6 +114,14 @@ fun StocksScreen(
             if (!state.isPortfolio && sel.universe == com.fundamentalanalysis.app.domain.usecase.ObserveAnalyzedStocksUseCase.WISHLIST) {
                 WishlistRequestRow()
             }
+            if (sel.universe == FNO_UNIVERSE) {
+                Text(
+                    "Tracked stocks (all lists, wishlist included) with futures and options on NSE. Each is compared with its own index.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                )
+            }
             if (state.isPortfolio) {
                 // Which holdings: all stocks, one index's, or those outside the tracked indices.
                 LazyRow(

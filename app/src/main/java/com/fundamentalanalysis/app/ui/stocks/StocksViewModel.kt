@@ -77,6 +77,9 @@ data class StockSelection(
 /** Pseudo-universe for the imported portfolio's stock holdings. */
 const val PORTFOLIO_UNIVERSE = "PORTFOLIO"
 
+/** Every tracked stock (any index or the wishlist) with futures and options on NSE. */
+const val FNO_UNIVERSE = "FNO"
+
 data class StocksUiState(
     val loading: Boolean = true,
     val selection: StockSelection = StockSelection(),
@@ -142,14 +145,19 @@ class StocksViewModel @Inject constructor(
         }
         val universes = universesOf(allStocks, names)
         val universe = universes.firstOrNull { it.symbol == sel.universe } ?: universes.firstOrNull()
-        val stocks = allStocks.filter { it.stock.indexSymbol == universe?.symbol }
+        val fno = universe?.symbol == FNO_UNIVERSE
+        val stocks = if (fno) fnoStocks(allStocks) else allStocks.filter { it.stock.indexSymbol == universe?.symbol }
         // Counts and averages come precomputed from the dataset; members are grouped locally for the lists.
-        val sectors = StockReports.sectorPerformance(
+        // F&O stocks span several indices: each is judged against its own index, worked out here.
+        val sectors = if (fno) PortfolioStocks.sectors(stocks, sel.period) else StockReports.sectorPerformance(
             stocks, sel.period, sectorStats.filter { it.universe == universe?.symbol && it.period == sel.period },
         )
         val q = sel.query.trim()
-        val benchName = universe?.let { u -> ObserveAnalyzedStocksUseCase.benchmarkOf(u.symbol).let { names[it] ?: it } }.orEmpty()
-        val benchmark = stocks.firstNotNullOfOrNull { it.metrics.benchmarkReturns[sel.period] }
+        val benchName = if (fno) names["NIFTY 50"] ?: "NIFTY 50"
+        else universe?.let { u -> ObserveAnalyzedStocksUseCase.benchmarkOf(u.symbol).let { names[it] ?: it } }.orEmpty()
+        // The distribution's reference: the index's return, or the Nifty 50's for the mixed F&O list.
+        val benchmark = if (fno) allStocks.firstOrNull { it.stock.indexSymbol == "NIFTY 50" }?.metrics?.benchmarkReturns?.get(sel.period)
+        else stocks.firstNotNullOfOrNull { it.metrics.benchmarkReturns[sel.period] }
         val periodReturns = stocks.mapNotNull { s -> s.metrics.returns[sel.period]?.let { s to it } }
         StocksUiState(
             distribution = com.fundamentalanalysis.app.domain.analysis.Distributions.of(
@@ -157,14 +165,14 @@ class StocksViewModel @Inject constructor(
             ),
             distributionRows = periodReturns.sortedByDescending { it.second },
             loading = false,
-            beatLabel = "the " + benchName,
+            beatLabel = if (fno) "their own index" else "the " + benchName,
             benchmarkName = benchName,
             portfolioSize = portfolioSize,
             selection = sel.copy(universe = universe?.symbol ?: sel.universe),
             universes = universes,
             indexName = universe?.name.orEmpty(),
             universeSize = stocks.size,
-            benchmarkReturn = stocks.firstNotNullOfOrNull { it.metrics.benchmarkReturns[sel.period] },
+            benchmarkReturn = if (fno) null else stocks.firstNotNullOfOrNull { it.metrics.benchmarkReturns[sel.period] },
             totalOutperformers = sectors.sumOf { it.outperformers },
             totalMeasured = sectors.sumOf { it.measured },
             sectors = sectors,
@@ -240,10 +248,17 @@ class StocksViewModel @Inject constructor(
 
     private fun universesOf(allStocks: List<AnalyzedStock>, names: Map<String, String>): List<Universe> {
         val order = ObserveAnalyzedStocksUseCase.UNIVERSE_ORDER
-        return allStocks.groupBy { it.stock.indexSymbol }
+        val indices = allStocks.groupBy { it.stock.indexSymbol }
             .map { (symbol, members) -> Universe(symbol, names[symbol] ?: symbol, members.size) }
             .sortedBy { order.indexOf(it.symbol).let { i -> if (i < 0) Int.MAX_VALUE else i } }
+        // Shown only once the dataset carries F&O markers.
+        val fno = fnoStocks(allStocks).size
+        return if (fno > 0) indices + Universe(FNO_UNIVERSE, "F&O", fno) else indices
     }
+
+    /** Tracked stocks in NSE's F&O segment, once each (a symbol is in one list only, but be safe). */
+    private fun fnoStocks(allStocks: List<AnalyzedStock>): List<AnalyzedStock> =
+        allStocks.filter { it.metrics.fno == true }.distinctBy { it.symbol }
 
     private fun update(change: (StockSelection) -> StockSelection) {
         savedState[KEY] = change(selection.value)

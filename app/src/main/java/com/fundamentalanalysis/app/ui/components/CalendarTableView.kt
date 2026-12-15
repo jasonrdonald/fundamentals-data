@@ -55,8 +55,12 @@ fun CalendarTableView(
             (if (v >= 0) colors.gain else colors.loss).copy(alpha = colors.heatAlpha(abs(v) / maxAbs))
         else -> colors.series[0].copy(alpha = colors.heatAlpha((v - min) / (max - min).coerceAtLeast(1e-9)))
     }
-    fun yearTint(v: Double?): Color = if (v == null) Color.Transparent
-    else (if (v >= 0) colors.gain else colors.loss).copy(alpha = colors.heatAlpha(abs(v) / yearMaxAbs))
+    fun yearTint(v: Double?): Color = when {
+        v == null -> Color.Transparent
+        // Sequential tables hold levels in the year column too (yearly averages), on the months' scale.
+        shading == CellShading.SEQUENTIAL -> monthTint(v)
+        else -> (if (v >= 0) colors.gain else colors.loss).copy(alpha = colors.heatAlpha(abs(v) / yearMaxAbs))
+    }
 
     // The Year column stays put; months and the year value scroll sideways beside it.
     Row {

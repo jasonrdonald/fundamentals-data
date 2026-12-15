@@ -2,6 +2,8 @@
 
 An Android app for analysing Nifty indices, their constituent stocks and a personal portfolio. It is offline-first: every screen reads a local database, and the network is used only to refresh that database.
 
+Data coverage, screen-by-screen features, the pipeline's schedule and the build steps are in [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## Architecture
 
 ```

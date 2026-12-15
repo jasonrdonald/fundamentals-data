@@ -233,7 +233,9 @@ private fun ValuationByYearCard(idx: AnalyzedIndex, precomputed: Map<ValuationMe
     val context = LocalContext.current
     var measure by rememberSaveable { mutableStateOf(ValuationMeasure.PE) }
     val latest = idx.index.daily.lastOrNull()?.date
-    val table = precomputed[measure] ?: remember(idx.index, measure) { CalendarTables.valuation(idx.index.valuation, measure, latest) }
+    val table = remember(idx.index, measure, precomputed) {
+        CalendarTables.withYearAverages(precomputed[measure] ?: CalendarTables.valuation(idx.index.valuation, measure, latest))
+    }
     val format: (Double) -> String = if (measure == ValuationMeasure.DIVIDEND_YIELD) {
         { String.format(Locale.US, "%.2f", it) }
     } else {
@@ -242,7 +244,7 @@ private fun ValuationByYearCard(idx: AnalyzedIndex, precomputed: Map<ValuationMe
     SectionCard(
         "${measure.short} history",
         subtitle = "Month-end ${measure.label.lowercase()}${if (measure == ValuationMeasure.DIVIDEND_YIELD) " (%)" else ""}; " +
-            "last column is the change over the year · * = to date · source: NSE",
+            "last column is the year's average · * = to date · source: NSE",
     ) {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
             ValuationMeasure.entries.forEachIndexed { i, m ->
@@ -270,16 +272,16 @@ private fun ValuationByYearCard(idx: AnalyzedIndex, precomputed: Map<ValuationMe
         }
         CalendarTableView(
             table = table,
-            yearHeader = "Chg %",
+            yearHeader = "Avg",
             cellText = format,
-            yearText = { String.format(Locale.US, "%+.1f", it * 100) },
+            yearText = format,
             shading = CellShading.SEQUENTIAL,
         )
         ExportLink {
             shareCsv(
                 context,
                 "${idx.index.name} month-end ${measure.short} by year",
-                CalendarTables.csv(table, "Change over year (%)", CalendarTables::numberCell, CalendarTables::percentCell),
+                CalendarTables.csv(table, "Year average", CalendarTables::numberCell, CalendarTables::numberCell),
             )
         }
     }

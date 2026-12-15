@@ -696,10 +696,18 @@ STOCK_MONTHS = 121       # 10 years of month-on-month history (+1 base month)
 STOCK_SESSIONS = 340     # stored daily closes per stock; published from daily_cutoff() on (~300)
 CRORE = 1e7
 
+# Yahoo stopped serving TotalRevenue, DilutedEPS and the trailing market cap / P/E / P/B series from
+# this endpoint in December 2026 (empty for every market). They are still asked for, and used when
+# present; otherwise revenue falls back to OperatingRevenue, EPS is profit to common shareholders over
+# shares outstanding, and market cap, P/E and P/B are worked out from the latest close
+# (apply_valuation), which also keeps them current between weekly runs.
 FUNDAMENTAL_TYPES = [
-    "annualTotalRevenue", "annualNetIncome", "annualOperatingIncome", "annualStockholdersEquity",
-    "annualTotalDebt", "annualDilutedEPS", "quarterlyTotalRevenue", "quarterlyNetIncome",
-    "quarterlyDilutedEPS", "trailingMarketCap", "trailingPeRatio", "trailingPbRatio",
+    "annualTotalRevenue", "annualOperatingRevenue", "annualNetIncome", "annualNetIncomeCommonStockholders",
+    "annualOperatingIncome", "annualStockholdersEquity", "annualTotalDebt", "annualDilutedEPS",
+    "annualOrdinarySharesNumber",
+    "quarterlyTotalRevenue", "quarterlyOperatingRevenue", "quarterlyNetIncome", "quarterlyNetIncomeCommonStockholders",
+    "quarterlyDilutedEPS", "quarterlyStockholdersEquity", "quarterlyOrdinarySharesNumber",
+    "trailingMarketCap", "trailingPeRatio", "trailingPbRatio",
 ]
 
 
@@ -719,37 +727,115 @@ def fetch_fundamentals(yahoo: str) -> dict:
     series: dict[str, dict[str, float]] = {}
     for r in result:
         t = r["meta"]["type"][0]
-        series[t] = {p["asOfDate"]: p["reportedValue"]["raw"] for p in (r.get(t) or []) if p and p.get("reportedValue")}
+        # Some companies (Infosys, Wipro, ...) file in USD: amounts are converted to INR at today's rate,
+        # which leaves growth rates, margins and returns unchanged and puts P/E and P/B on the INR price.
+        series[t] = {p["asOfDate"]: p["reportedValue"]["raw"] * (1 if "SharesNumber" in t else inr_rate(p.get("currencyCode")))
+                     for p in (r.get(t) or []) if p and p.get("reportedValue")}
 
     def latest(t: str) -> float | None:
         s = series.get(t) or {}
         return s[max(s)] if s else None
 
-    def periods(prefix: str, fields: dict[str, tuple[str, bool]]) -> list[dict]:
-        dates = sorted({d for f in fields.values() for d in (series.get(prefix + f[0]) or {})})
+    def value(prefix: str, types: tuple[str, ...], d: str) -> float | None:
+        """First of [types] reported for date d (fallbacks for series Yahoo no longer serves)."""
+        for t in types:
+            v = (series.get(prefix + t) or {}).get(d)
+            if v is not None:
+                return v
+        return None
+
+    def shares_at(prefix: str, d: str) -> float | None:
+        """Shares outstanding on d, else the latest count reported before it."""
+        s = series.get(prefix + "OrdinarySharesNumber") or series.get("annualOrdinarySharesNumber") or {}
+        known = [k for k in s if k <= d]
+        return s[max(known)] if known else None
+
+    def eps(prefix: str, d: str) -> float | None:
+        reported = value(prefix, ("DilutedEPS",), d)
+        if reported is not None:
+            return round(reported, 2)
+        profit, shares = value(prefix, ("NetIncomeCommonStockholders", "NetIncome"), d), shares_at(prefix, d)
+        return round(profit / shares, 2) if profit is not None and shares else None
+
+    def periods(prefix: str, fields: dict[str, tuple[tuple[str, ...], bool]]) -> list[dict]:
+        dates = sorted({d for f in fields.values() for d in (series.get(prefix + f[0][0]) or {})})
         rows = []
         for d in dates:
             row = {"d": d}
-            for key, (t, money) in fields.items():
-                v = (series.get(prefix + t) or {}).get(d)
+            for key, (types, money) in fields.items():
+                v = value(prefix, types, d)
                 row[key] = None if v is None else round(v / CRORE, 2) if money else round(v, 2)
+            row["eps"] = eps(prefix, d)
             rows.append(row)
         return rows
 
+    annual = periods("annual", {
+        "revenue": (("TotalRevenue", "OperatingRevenue"), True), "netIncome": (("NetIncome",), True),
+        "operatingIncome": (("OperatingIncome",), True), "equity": (("StockholdersEquity",), True),
+        "debt": (("TotalDebt",), True),
+    })
+    quarterly = periods("quarterly", {
+        "revenue": (("TotalRevenue", "OperatingRevenue"), True), "netIncome": (("NetIncome",), True),
+    })
+    # Building blocks for valuation at any price (apply_valuation).
+    shares_s = series.get("quarterlyOrdinarySharesNumber") or series.get("annualOrdinarySharesNumber") or {}
+    shares = shares_s[max(shares_s)] if shares_s else None
+    equity_s = {**(series.get("annualStockholdersEquity") or {}), **(series.get("quarterlyStockholdersEquity") or {})}
+    book = equity_s[max(equity_s)] if equity_s else None
     cap = latest("trailingMarketCap")
     return {
         "marketCapCr": round(cap / CRORE, 1) if cap else None,
         "pe": round(latest("trailingPeRatio"), 2) if latest("trailingPeRatio") else None,
         "pb": round(latest("trailingPbRatio"), 2) if latest("trailingPbRatio") else None,
-        "annual": periods("annual", {
-            "revenue": ("TotalRevenue", True), "netIncome": ("NetIncome", True),
-            "operatingIncome": ("OperatingIncome", True), "equity": ("StockholdersEquity", True),
-            "debt": ("TotalDebt", True), "eps": ("DilutedEPS", False),
-        }),
-        "quarterly": periods("quarterly", {
-            "revenue": ("TotalRevenue", True), "netIncome": ("NetIncome", True), "eps": ("DilutedEPS", False),
-        }),
+        "shares": round(shares) if shares else None,
+        "ttmNetIncomeCr": trailing_profit(annual, quarterly),
+        "bookValueCr": round(book / CRORE, 2) if book else None,
+        "annual": annual,
+        "quarterly": quarterly,
     }
+
+
+_FX: dict[str, float] = {}
+
+
+def inr_rate(currency: str | None) -> float:
+    """INR per unit of [currency] (latest close), cached for the run; 1 for INR or unknown."""
+    if not currency or currency == "INR":
+        return 1.0
+    if currency not in _FX:
+        meta = json.loads(http_get(f"https://query1.finance.yahoo.com/v8/finance/chart/{currency}INR=X?range=5d&interval=1d"))
+        _FX[currency] = float(meta["chart"]["result"][0]["meta"]["regularMarketPrice"])
+    return _FX[currency]
+
+
+def trailing_profit(annual: list[dict], quarterly: list[dict]) -> float | None:
+    """Net profit over the last four quarters (crore) when they are consecutive and at least as recent
+    as the latest annual result; otherwise the latest fiscal year's."""
+    q = [r for r in quarterly if r.get("netIncome") is not None]
+    last_year = max((r["d"] for r in annual if r.get("netIncome") is not None), default=None)
+    if len(q) >= 4:
+        last4 = q[-4:]
+        months = [int(r["d"][:4]) * 12 + int(r["d"][5:7]) for r in last4]
+        consecutive = all(b - a == 3 for a, b in zip(months, months[1:]))
+        if consecutive and (last_year is None or last4[-1]["d"] >= last_year):
+            return round(sum(r["netIncome"] for r in last4), 2)
+    year = [r for r in annual if r.get("netIncome") is not None]
+    return year[-1]["netIncome"] if year else None
+
+
+def apply_valuation(fundamentals: dict | None, last_close: float | None) -> None:
+    """Market cap, P/E and P/B at [last_close] from shares outstanding, trailing profit and book value.
+    Leaves Yahoo's own figures in place when the building blocks are missing. P/E is left empty for
+    loss-makers, as Yahoo's was."""
+    f = fundamentals or {}
+    shares = f.get("shares")
+    if not shares or not last_close:
+        return
+    cap_cr = last_close * shares / CRORE
+    ttm, book = f.get("ttmNetIncomeCr"), f.get("bookValueCr")
+    f["marketCapCr"] = round(cap_cr, 1)
+    f["pe"] = round(cap_cr / ttm, 2) if ttm and ttm > 0 else None
+    f["pb"] = round(cap_cr / book, 2) if book and book > 0 else None
 
 
 def fetch_stock(constituent: dict, index: str, previous: dict | None = None, min_sessions: int = 60,
@@ -852,6 +938,10 @@ def fetch_stocks(universes: list[dict], previous: dict | None, failures: list[st
                 if c["symbol"] in before:
                     items.append({**_expand(before[c["symbol"]], [], []), "industry": c["industry"], "name": c["name"], "index": u["index"]})
             time.sleep(0.3)
+
+    for it in items:  # valuation at the latest close, every run (shares and profit change only weekly)
+        daily = it.get("_daily") or {}
+        apply_valuation(it.get("fundamentals"), daily[max(daily)] if daily else None)
 
     months = sorted({d for it in items for d in it["_monthly"]})[-STOCK_MONTHS:]
     all_sessions = sorted({d for it in items for d in it["_daily"]})

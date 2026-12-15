@@ -75,4 +75,21 @@ class CalendarTablesTest {
         assertEquals(1 + table.rows.size + 1, lines.size)
         assertTrue(lines.last().startsWith("Average,"))
     }
+
+    @Test fun `valuation year column can show the year's average level`() {
+        val points = listOf(
+            ValuationPoint(LocalDate.of(2025, 1, 31), 20.0, 3.0, 1.2),
+            ValuationPoint(LocalDate.of(2025, 2, 28), 22.0, 3.1, 1.1),
+            ValuationPoint(LocalDate.of(2025, 12, 31), 24.0, 3.3, 1.0),
+            ValuationPoint(LocalDate.of(2026, 1, 15), 30.0, null, 1.0),
+        )
+        val table = CalendarTables.withYearAverages(
+            CalendarTables.valuation(points, ValuationMeasure.PE, latestSession = LocalDate.of(2026, 1, 15)),
+        )
+        assertEquals(listOf(2026, 2025), table.rows.map { it.year })
+        assertEquals(30.0, table.rows[0].yearValue!!, 1e-9) // to date
+        assertTrue(table.rows[0].yearIsPartial)
+        assertEquals(22.0, table.rows[1].yearValue!!, 1e-9)
+        assertEquals(24.0, table.yearAverage!!, 1e-9) // every month-end in the table
+    }
 }

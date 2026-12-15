@@ -102,6 +102,16 @@ object CalendarTables {
         )
     }
 
+    /**
+     * The same table with each year's value replaced by the average of its month-end cells (to date
+     * for a year in progress), and the footer by the average of every month-end in the table.
+     * Used for valuation, where a year's typical level reads better than its change.
+     */
+    fun withYearAverages(table: CalendarTable): CalendarTable = table.copy(
+        rows = table.rows.map { r -> r.copy(yearValue = r.months.filterNotNull().averageOrNull()) },
+        yearAverage = table.rows.flatMap { r -> r.months.filterNotNull() }.averageOrNull(),
+    )
+
     /** True when no weekday remains in the month after [date] (holidays aside). */
     private fun isMonthEnd(date: LocalDate): Boolean {
         var d = date.plusDays(1)
