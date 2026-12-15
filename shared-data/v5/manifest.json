@@ -1,18 +1,18 @@
 {
  "schemaVersion": 5,
- "version": 31,
- "datasetVersion": 52,
+ "version": 32,
+ "datasetVersion": 53,
  "asOf": "2026-12-15",
- "generatedAt": "2026-12-15T13:25:15Z",
+ "generatedAt": "2026-12-15T19:56:37Z",
  "dailyFrom": "2025-10-01",
  "parts": [
   {
    "name": "analytics",
    "file": "analytics.json",
    "group": "primary",
-   "version": 31,
-   "bytes": 296312,
-   "sha256": "f362731d3d483393855e3069741c36819c4310b25be21c5cb18d31efe7a54311",
+   "version": 32,
+   "bytes": 308433,
+   "sha256": "c9c15eb9962550baada8ce0c19d642b8d948e1073f91c6e7ca7ed5274253dda3",
    "records": 761,
    "description": "Precomputed metrics, sector aggregates and calendar tables"
   },
@@ -20,9 +20,9 @@
    "name": "core",
    "file": "core.json",
    "group": "primary",
-   "version": 14,
-   "bytes": 86050,
-   "sha256": "43402f66fa3a84732e8aa74b3fb1d6796d5f9dc796d43b728e8557b435f12e12",
+   "version": 32,
+   "bytes": 87341,
+   "sha256": "7e21e8197242562a94cd88cd88f4600bf2a3bcb89986f0c759fe1ae04a8df095",
    "records": 323,
    "description": "Index list, constituents and stock list"
   },
@@ -380,14 +380,29 @@
    "name": "fundamentals",
    "file": "fundamentals.json",
    "group": "history",
-   "version": 29,
-   "bytes": 256889,
-   "sha256": "374ba94f1a8ab1bc4b0ed754116447d8ffc91d6400e6bd14c1f3cb11dc043a4f",
+   "version": 32,
+   "bytes": 266723,
+   "sha256": "f6ee8c2281b21e0f01a048d10cc8dacf364e74e982ea54409a7a1aa58cd0a18f",
    "records": 2715,
    "description": "Annual and quarterly financials"
   }
  ],
  "history": [
+  {
+   "version": 32,
+   "datasetVersion": 53,
+   "generatedAt": "2026-12-15T19:56:37Z",
+   "asOf": "2026-12-15",
+   "changed": [
+    "analytics",
+    "core",
+    "fundamentals"
+   ],
+   "removed": [],
+   "failures": [],
+   "indices": 19,
+   "stocks": 304
+  },
   {
    "version": 31,
    "datasetVersion": 52,
