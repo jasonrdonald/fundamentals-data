@@ -65,6 +65,18 @@ object CostBasis {
         else CostResult(avg, min(pricedQty, row.qty), CostSource.PARTIAL)
     }
 
+    /**
+     * The exporting app's cost for [row] from its computed section, when the broker reports none.
+     * Only used when the computed holding is for the same quantity as the broker's snapshot, so a
+     * cost worked out for a different position is never applied.
+     */
+    fun computed(row: BackupHoldingRowDto, account: BackupComputedAccountDto?): CostResult? {
+        if (row.avg > 0 || row.qty <= 0 || account == null) return null
+        val h = account.holdings.firstOrNull { it.held && it.symbol == row.symbol } ?: return null
+        if (h.avg <= 0 || abs(h.qty - row.qty) > max(0.01, row.qty * 1e-4)) return null
+        return CostResult(h.avg, row.qty, CostSource.COMPUTED)
+    }
+
     private fun close(lots: MutableList<Lot>, qty: Double) {
         var left = qty
         while (left > 1e-9 && lots.isNotEmpty()) {

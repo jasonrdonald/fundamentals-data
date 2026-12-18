@@ -155,8 +155,10 @@ internal fun ParsedBackup.toRows(now: Long): PortfolioRows {
             h.rows.groupBy { it.isin to it.symbol }.map { (_, rows) ->
                 val qty = rows.sumOf { it.qty }
                 val merged = rows.first().copy(qty = qty, avg = if (qty > 0) rows.sumOf { it.qty * it.avg } / qty else rows.first().avg)
-                // Brokers that export no average price get one rebuilt from the account's own trades.
-                val cost = CostBasis.of(merged, h.id, b.trades, b.portfolioActions, splits[merged.symbol].orEmpty())
+                // Brokers that export no average price: the exporting app's own cost when the file
+                // has one for the same quantity, else one rebuilt from the account's trades.
+                val cost = CostBasis.computed(merged, b.computed?.accounts?.firstOrNull { it.accountId == h.id })
+                    ?: CostBasis.of(merged, h.id, b.trades, b.portfolioActions, splits[merged.symbol].orEmpty())
                 PortfolioHoldingEntity(
                     accountId = h.id, symbol = merged.symbol, isin = merged.isin, kind = merged.kind,
                     sector = merged.sector, qty = qty,

@@ -360,8 +360,10 @@ private fun costText(p: Position): String {
     if (!p.costKnown) return "no recorded cost"
     val rebuilt = p.lots.filter { it.costSource == CostSource.TRADES || it.costSource == CostSource.PARTIAL }
     val fromFile = p.lots.filter { it.costSource == CostSource.FILE }
+    val computed = p.lots.filter { it.costSource == CostSource.COMPUTED }
     val source = when {
         rebuilt.isNotEmpty() -> " (rebuilt from ${rebuilt.joinToString { it.broker }} trades)"
+        computed.isNotEmpty() -> " (SuperApp's cost for ${computed.joinToString { it.broker }})"
         fromFile.isNotEmpty() && fromFile.size == p.lots.size -> " (holdings file)"
         fromFile.isNotEmpty() -> " (${fromFile.joinToString { it.broker }} from holdings file)"
         else -> ""
@@ -748,7 +750,8 @@ private fun ReviewDialog(p: ImportPreview, onConfirm: () -> Unit, onDismiss: () 
                                 "${a.holdings} holdings${a.holdingsAsOf?.let { " (as of $it)" } ?: ""} · ${a.trades} trades" +
                                     (if (a.actions > 0) " · ${a.actions} actions" else "") +
                                     (if (a.notes > 0) " · ${a.notes} notes" else "") +
-                                    (if (a.fees > 0) " · ${a.fees} charge lines" else ""),
+                                    (if (a.fees > 0) " · ${a.fees} charge lines" else "") +
+                                    (if (a.computedCosts > 0) " · ${a.computedCosts} costs from SuperApp" else ""),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

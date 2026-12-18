@@ -26,6 +26,35 @@ data class PortfolioBackupDto(
     val brokerFees: List<BackupFeeDto> = emptyList(),
     /** Public per-security data; only splits / bonuses are used (to rebuild costs from trades). */
     val market: List<BackupMarketDto> = emptyList(),
+    /** Costs the exporting app worked out itself (full backups only); see [BackupComputedDto]. */
+    val computed: BackupComputedDto? = null,
+)
+
+/**
+ * The "computed" section of a full backup: each account's holdings with the cost the exporting
+ * app worked out from trades and corporate actions (splits, bonuses, rights, IPOs, mergers,
+ * demergers). Used for holdings whose broker reports no average price.
+ */
+@Serializable
+data class BackupComputedDto(
+    val isComputed: Boolean = false,
+    val generatedAt: String? = null,
+    val accounts: List<BackupComputedAccountDto> = emptyList(),
+)
+
+@Serializable
+data class BackupComputedAccountDto(
+    val accountId: String = "",
+    val holdings: List<BackupComputedHoldingDto> = emptyList(),
+)
+
+@Serializable
+data class BackupComputedHoldingDto(
+    val symbol: String = "",
+    val held: Boolean = false,
+    val qty: Double = 0.0,
+    val avg: Double = 0.0,
+    val cost: Double = 0.0,
 )
 
 @Serializable
@@ -103,6 +132,8 @@ data class BackupActionDto(
     val issue: String = "",
     /** in or out. */
     val direction: String = "",
+    /** Worked out by the exporting app rather than entered; its effect is in [BackupComputedDto]. */
+    val computed: Boolean = false,
 )
 
 @Serializable
@@ -156,11 +187,14 @@ object PortfolioBackupParser {
             brokerAccounts = accepted,
             trades = dto.trades.filter { it.accountId in ids },
             brokerHoldings = dto.brokerHoldings.filter { it.id in ids },
-            portfolioActions = dto.portfolioActions.filter { it.accountId in ids },
+            // Computed actions (splits, renames, demergers...) restate what the computed costs
+            // already include, and some have no direction; only the user's own actions are kept.
+            portfolioActions = dto.portfolioActions.filter { it.accountId in ids && !it.computed },
             portfolioNotes = dto.portfolioNotes.filter { it.accountId in ids },
             brokerFees = dto.brokerFees.filter { it.accountId in ids },
             market = dto.brokerHoldings.filter { it.id in ids }.flatMap { h -> h.rows.map { it.symbol } }.toSet()
                 .let { held -> dto.market.filter { it.symbol in held && it.splits.isNotEmpty() } },
+            computed = dto.computed?.takeIf { it.isComputed }?.let { c -> c.copy(accounts = c.accounts.filter { it.accountId in ids }) },
         )
         val preview = ImportPreview(
             fileName = fileName,
@@ -177,6 +211,9 @@ object PortfolioBackupParser {
                     actions = restricted.portfolioActions.count { it.accountId == a.id },
                     notes = restricted.portfolioNotes.count { it.accountId == a.id },
                     fees = restricted.brokerFees.count { it.accountId == a.id },
+                    computedCosts = restricted.computed?.accounts?.firstOrNull { it.accountId == a.id }?.let { c ->
+                        snapshot?.rows?.count { CostBasis.computed(it, c) != null }
+                    } ?: 0,
                 )
             },
             skipped = rejected.map { SkippedAccount(it.broker.ifBlank { it.name }, skipReason(it)) },

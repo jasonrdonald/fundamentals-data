@@ -27,6 +27,8 @@ enum class CostSource(val label: String) {
     UNKNOWN("no recorded cost"),
     /** From an imported holdings workbook (its cost reflects splits, mergers and demergers). */
     FILE("holdings file"),
+    /** From the backup's computed section (the exporting app's cost, after corporate actions). */
+    COMPUTED("SuperApp's cost"),
 }
 
 /** One broker's position in one security, as reported in its holdings snapshot. */
@@ -316,6 +318,8 @@ data class IncludedAccount(
     val actions: Int,
     val notes: Int,
     val fees: Int,
+    /** Holdings with no broker cost that take the backup's computed cost. */
+    val computedCosts: Int = 0,
 )
 
 data class SkippedAccount(val broker: String, val reason: String)
