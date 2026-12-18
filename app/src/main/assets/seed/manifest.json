@@ -1,18 +1,18 @@
 {
  "schemaVersion": 5,
- "version": 32,
- "datasetVersion": 53,
- "asOf": "2026-12-15",
- "generatedAt": "2026-12-15T19:56:37Z",
+ "version": 40,
+ "datasetVersion": 61,
+ "asOf": "2026-12-17",
+ "generatedAt": "2026-12-18T06:34:52Z",
  "dailyFrom": "2025-10-01",
  "parts": [
   {
    "name": "analytics",
    "file": "analytics.json",
    "group": "primary",
-   "version": 32,
-   "bytes": 308433,
-   "sha256": "c9c15eb9962550baada8ce0c19d642b8d948e1073f91c6e7ca7ed5274253dda3",
+   "version": 40,
+   "bytes": 308594,
+   "sha256": "c180d36a497c20f33cc10ab68b129ee2ea8e93beb4268fe72f2fef956d106e59",
    "records": 761,
    "description": "Precomputed metrics, sector aggregates and calendar tables"
   },
@@ -20,9 +20,9 @@
    "name": "core",
    "file": "core.json",
    "group": "primary",
-   "version": 32,
-   "bytes": 87341,
-   "sha256": "7e21e8197242562a94cd88cd88f4600bf2a3bcb89986f0c759fe1ae04a8df095",
+   "version": 39,
+   "bytes": 87334,
+   "sha256": "fb459274a96cefb50406ead44d8a7f8c9ff1482a349ef414647b986f63e202ac",
    "records": 323,
    "description": "Index list, constituents and stock list"
   },
@@ -170,10 +170,10 @@
    "name": "daily-2026-12",
    "file": "daily-2026-12.json",
    "group": "primary",
-   "version": 31,
-   "bytes": 43250,
-   "sha256": "a152575f15738cf47618da02b4d751a9c9c8249e9d4b5a9fb0917316a5b9b6d8",
-   "records": 3552,
+   "version": 40,
+   "bytes": 49409,
+   "sha256": "641411a291e8ef4b6fc4d2b6917a53eddde2889b70587845e2ee082521440dd0",
+   "records": 4198,
    "description": "Daily prices, Dec 2026"
   },
   {
@@ -370,9 +370,9 @@
    "name": "monthly-2026",
    "file": "monthly-2026.json",
    "group": "primary",
-   "version": 31,
-   "bytes": 50217,
-   "sha256": "d95280835831c72335707a6787e5fef2a4dc9971748d2b2bae20f975f48b0b9b",
+   "version": 40,
+   "bytes": 50211,
+   "sha256": "2bcbe5539b4c693bd54d78834b2336a4b688c0eda0d9066890a97fcd9f312e66",
    "records": 3873,
    "description": "Month-end prices and valuation, 2026"
   },
@@ -388,6 +388,127 @@
   }
  ],
  "history": [
+  {
+   "version": 40,
+   "datasetVersion": 61,
+   "generatedAt": "2026-12-18T06:34:52Z",
+   "asOf": "2026-12-17",
+   "changed": [
+    "analytics",
+    "daily-2026-12",
+    "monthly-2026"
+   ],
+   "removed": [],
+   "failures": [],
+   "indices": 19,
+   "stocks": 304
+  },
+  {
+   "version": 39,
+   "datasetVersion": 60,
+   "generatedAt": "2026-12-17T21:26:53Z",
+   "asOf": "2026-12-17",
+   "changed": [
+    "analytics",
+    "core",
+    "daily-2026-12",
+    "monthly-2026"
+   ],
+   "removed": [],
+   "failures": [],
+   "indices": 19,
+   "stocks": 304
+  },
+  {
+   "version": 38,
+   "datasetVersion": 59,
+   "generatedAt": "2026-12-17T07:17:36Z",
+   "asOf": "2026-12-16",
+   "changed": [
+    "analytics",
+    "daily-2026-12",
+    "monthly-2026"
+   ],
+   "removed": [],
+   "failures": [],
+   "indices": 19,
+   "stocks": 304
+  },
+  {
+   "version": 37,
+   "datasetVersion": 58,
+   "generatedAt": "2026-12-16T23:31:22Z",
+   "asOf": "2026-12-16",
+   "changed": [
+    "analytics",
+    "daily-2026-12",
+    "monthly-2026"
+   ],
+   "removed": [],
+   "failures": [],
+   "indices": 19,
+   "stocks": 304
+  },
+  {
+   "version": 36,
+   "datasetVersion": 57,
+   "generatedAt": "2026-12-16T12:23:29Z",
+   "asOf": "2026-12-16",
+   "changed": [
+    "analytics",
+    "core",
+    "daily-2026-12",
+    "monthly-2026"
+   ],
+   "removed": [],
+   "failures": [],
+   "indices": 19,
+   "stocks": 304
+  },
+  {
+   "version": 35,
+   "datasetVersion": 56,
+   "generatedAt": "2026-12-16T09:22:12Z",
+   "asOf": "2026-12-15",
+   "changed": [
+    "analytics",
+    "core",
+    "daily-2026-12",
+    "monthly-2026"
+   ],
+   "removed": [],
+   "failures": [],
+   "indices": 19,
+   "stocks": 304
+  },
+  {
+   "version": 34,
+   "datasetVersion": 55,
+   "generatedAt": "2026-12-16T08:08:59Z",
+   "asOf": "2026-12-15",
+   "changed": [
+    "analytics",
+    "daily-2026-12",
+    "monthly-2026"
+   ],
+   "removed": [],
+   "failures": [],
+   "indices": 19,
+   "stocks": 304
+  },
+  {
+   "version": 33,
+   "datasetVersion": 54,
+   "generatedAt": "2026-12-15T20:21:19Z",
+   "asOf": "2026-12-15",
+   "changed": [
+    "daily-2026-12"
+   ],
+   "removed": [],
+   "failures": [],
+   "indices": 19,
+   "stocks": 304
+  },
   {
    "version": 32,
    "datasetVersion": 53,
