@@ -1,18 +1,18 @@
 {
  "schemaVersion": 5,
- "version": 41,
- "datasetVersion": 62,
+ "version": 42,
+ "datasetVersion": 63,
  "asOf": "2026-12-18",
- "generatedAt": "2026-12-18T21:17:17Z",
+ "generatedAt": "2026-12-19T06:12:57Z",
  "dailyFrom": "2025-10-01",
  "parts": [
   {
    "name": "analytics",
    "file": "analytics.json",
    "group": "primary",
-   "version": 41,
-   "bytes": 308183,
-   "sha256": "a815e10510802063b0f297ebc464b6edd7d36ee93ffc2498e16502bed900b88a",
+   "version": 42,
+   "bytes": 308156,
+   "sha256": "1fda59675e19a39938388934c0c48046301e64c97964a5eb9445ed4723665ae1",
    "records": 761,
    "description": "Precomputed metrics, sector aggregates and calendar tables"
   },
@@ -20,9 +20,9 @@
    "name": "core",
    "file": "core.json",
    "group": "primary",
-   "version": 41,
-   "bytes": 87340,
-   "sha256": "c5379be9907dbef15de8e1c5af68ef8727eb4c5a720d65bb42b8f32eb833d09f",
+   "version": 42,
+   "bytes": 87335,
+   "sha256": "06a16279d2db1e3d1e0dd4ba85b2caedcff00f3d8ef631388769d2745a3f5525",
    "records": 323,
    "description": "Index list, constituents and stock list"
   },
@@ -170,10 +170,10 @@
    "name": "daily-2026-12",
    "file": "daily-2026-12.json",
    "group": "primary",
-   "version": 41,
-   "bytes": 52421,
-   "sha256": "ab2abfac6ae14686e55770962f3bcf822c7945c5d79c8949905c72ff69b983e7",
-   "records": 4521,
+   "version": 42,
+   "bytes": 52463,
+   "sha256": "0a2d52557d7825eedea4ac67c760949935f7ccf17907ee6a15aa71b0f34314db",
+   "records": 4522,
    "description": "Daily prices, Dec 2026"
   },
   {
@@ -370,9 +370,9 @@
    "name": "monthly-2026",
    "file": "monthly-2026.json",
    "group": "primary",
-   "version": 41,
-   "bytes": 50213,
-   "sha256": "35e83a94fb99d72ecd44478ed4948777e8778b8f009842a327ed3543af5a8bed",
+   "version": 42,
+   "bytes": 50208,
+   "sha256": "081d4f1cd5d628b2c8506211e5522222ce5fe265a7be1dfd7c3bedc59a4318a9",
    "records": 3873,
    "description": "Month-end prices and valuation, 2026"
   },
@@ -388,6 +388,22 @@
   }
  ],
  "history": [
+  {
+   "version": 42,
+   "datasetVersion": 63,
+   "generatedAt": "2026-12-19T06:12:57Z",
+   "asOf": "2026-12-18",
+   "changed": [
+    "analytics",
+    "core",
+    "daily-2026-12",
+    "monthly-2026"
+   ],
+   "removed": [],
+   "failures": [],
+   "indices": 19,
+   "stocks": 304
+  },
   {
    "version": 41,
    "datasetVersion": 62,
