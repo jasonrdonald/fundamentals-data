@@ -1,9 +1,9 @@
 {
  "schemaVersion": 5,
- "version": 51,
- "datasetVersion": 72,
+ "version": 52,
+ "datasetVersion": 73,
  "asOf": "2026-12-23",
- "generatedAt": "2026-12-23T18:58:53Z",
+ "generatedAt": "2026-12-23T22:02:45Z",
  "dailyFrom": "2025-10-01",
  "parts": [
   {
@@ -170,9 +170,9 @@
    "name": "daily-2026-12",
    "file": "daily-2026-12.json",
    "group": "primary",
-   "version": 51,
+   "version": 52,
    "bytes": 61551,
-   "sha256": "848c3996ff32e43953b8e374e1b9653a53b234430262cda3388d0485dc9dc6a4",
+   "sha256": "6dc50c3328b4d1b84768924e101df50876f5e4ce2979f14efd6a5bc37ec0a683",
    "records": 5490,
    "description": "Daily prices, Dec 2026"
   },
@@ -388,6 +388,19 @@
   }
  ],
  "history": [
+  {
+   "version": 52,
+   "datasetVersion": 73,
+   "generatedAt": "2026-12-23T22:02:45Z",
+   "asOf": "2026-12-23",
+   "changed": [
+    "daily-2026-12"
+   ],
+   "removed": [],
+   "failures": [],
+   "indices": 19,
+   "stocks": 304
+  },
   {
    "version": 51,
    "datasetVersion": 72,
