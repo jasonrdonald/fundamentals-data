@@ -1,18 +1,18 @@
 {
  "schemaVersion": 5,
- "version": 72,
- "datasetVersion": 93,
+ "version": 73,
+ "datasetVersion": 94,
  "asOf": "2027-01-01",
- "generatedAt": "2027-01-01T11:00:19Z",
+ "generatedAt": "2027-01-01T22:52:21Z",
  "dailyFrom": "2025-11-01",
  "parts": [
   {
    "name": "analytics",
    "file": "analytics.json",
    "group": "primary",
-   "version": 72,
-   "bytes": 309747,
-   "sha256": "81ac7a756190d8019d577b9c37f892bc50fa6e510ab365082c717b3531e3021d",
+   "version": 73,
+   "bytes": 309980,
+   "sha256": "3100054152e0c0009c03b3aa1f4d98eec39d89bc9fa3a9ca80eaee0878a9840e",
    "records": 761,
    "description": "Precomputed metrics, sector aggregates and calendar tables"
   },
@@ -170,9 +170,9 @@
    "name": "daily-2027-01",
    "file": "daily-2027-01.json",
    "group": "primary",
-   "version": 72,
+   "version": 73,
    "bytes": 12657,
-   "sha256": "d0ceb6d9f0c35856656262b0b7ed03568cc6fa73dd44b0941bc0f610f2622959",
+   "sha256": "841b00d4c65997c4810c2946cf4f56b4d6a5737dde593528065e61f53b9a253e",
    "records": 322,
    "description": "Daily prices, Jan 2027"
   },
@@ -380,10 +380,10 @@
    "name": "monthly-2027",
    "file": "monthly-2027.json",
    "group": "primary",
-   "version": 72,
-   "bytes": 13083,
-   "sha256": "8e91ddeaf7ee27b0f8a10f8d2530426813309d9309d1ba58b3e1ab0f2d080f54",
-   "records": 322,
+   "version": 73,
+   "bytes": 13171,
+   "sha256": "074b5d233799c7c867540e2803b6ed21810f968d30b773aa9913f50389835422",
+   "records": 323,
    "description": "Month-end prices and valuation, 2027"
   },
   {
@@ -398,6 +398,21 @@
   }
  ],
  "history": [
+  {
+   "version": 73,
+   "datasetVersion": 94,
+   "generatedAt": "2027-01-01T22:52:21Z",
+   "asOf": "2027-01-01",
+   "changed": [
+    "analytics",
+    "daily-2027-01",
+    "monthly-2027"
+   ],
+   "removed": [],
+   "failures": [],
+   "indices": 19,
+   "stocks": 304
+  },
   {
    "version": 72,
    "datasetVersion": 93,
