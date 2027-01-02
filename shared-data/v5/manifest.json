@@ -1,18 +1,18 @@
 {
  "schemaVersion": 5,
- "version": 74,
- "datasetVersion": 95,
+ "version": 75,
+ "datasetVersion": 96,
  "asOf": "2027-01-01",
- "generatedAt": "2027-01-02T01:39:15Z",
+ "generatedAt": "2027-01-02T10:13:08Z",
  "dailyFrom": "2025-11-01",
  "parts": [
   {
    "name": "analytics",
    "file": "analytics.json",
    "group": "primary",
-   "version": 74,
-   "bytes": 309979,
-   "sha256": "8485a21d8a31e0c395c245a503fe0bdac5bee2e2b07e48500c6e1257812d6ee8",
+   "version": 75,
+   "bytes": 310003,
+   "sha256": "bb07f32497af9a6260c81751a2c5d43663c3b957576cb9b660e4d9e2571a1ecd",
    "records": 761,
    "description": "Precomputed metrics, sector aggregates and calendar tables"
   },
@@ -390,14 +390,28 @@
    "name": "fundamentals",
    "file": "fundamentals.json",
    "group": "history",
-   "version": 72,
-   "bytes": 266240,
-   "sha256": "244ec3c86022ad9e5aa19cbb73f330a91157d5ba6c0234beda5f6c0da8e9cc44",
+   "version": 75,
+   "bytes": 266249,
+   "sha256": "bfe497cc76e13892ac647d8f6b80894028de7cb1dc08578f07d24be7232e2580",
    "records": 2711,
    "description": "Annual and quarterly financials"
   }
  ],
  "history": [
+  {
+   "version": 75,
+   "datasetVersion": 96,
+   "generatedAt": "2027-01-02T10:13:08Z",
+   "asOf": "2027-01-01",
+   "changed": [
+    "analytics",
+    "fundamentals"
+   ],
+   "removed": [],
+   "failures": [],
+   "indices": 19,
+   "stocks": 304
+  },
   {
    "version": 74,
    "datasetVersion": 95,
